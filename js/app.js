@@ -402,7 +402,7 @@
           type: 'button', tabindex: '-1', class: 'ev fixed ' + kindClass(b.kind), style: 'top:' + top + 'px;height:' + Math.max(6, hh - 1) + 'px',
           title: b.name + ' ' + b.start + '–' + b.end, 'aria-label': C.DAY_NAMES[d.getDay()] + '요일 ' + b.name + ' ' + b.start + '–' + b.end + ', 고정 일정 고치기',
           onclick: () => editBlock(b.id)
-        }, hh >= 28 ? h('span', { 'aria-hidden': 'true' }, b.name) : null));
+        }, hh >= 20 ? evLabel(b.name, hh) : null));
       });
       // 한 기록
       (byDay[k] || []).forEach((r) => {
@@ -416,7 +416,7 @@
           style: 'top:' + top + 'px;height:' + Math.max(7, hh - 1) + 'px', title: label,
           'aria-label': routine ? label + ', 루틴 자세히 보기' : null,
           onclick: routine ? () => openRoutine(routine.id) : null
-        }, hh >= 20 ? h('span', { 'aria-hidden': 'true' }, r.name) : null));
+        }, hh >= 20 ? evLabel(r.name, hh) : null));
       });
       // 할 차례 (오늘과 그 뒤)
       let allDay = [];
@@ -430,7 +430,7 @@
             type: 'button', tabindex: '-1', class: 'ev plan ' + rc(x.r), style: 'top:' + top + 'px;height:' + Math.max(7, hh - 1) + 'px',
             title: C.fmtHM(x.start) + ' ' + x.r.name + ' 할 차례', 'aria-label': C.DAY_NAMES[d.getDay()] + '요일 ' + C.fmtHM(x.start) + ' ' + x.r.name + ' 할 차례, 루틴 자세히 보기',
             onclick: () => openRoutine(x.r.id)
-          }, hh >= 20 ? h('span', { 'aria-hidden': 'true' }, x.r.name) : null));
+          }, hh >= 20 ? evLabel(x.r.name, hh) : null));
         });
       }
       if (allDay.length) anyAllDay = true;
@@ -1160,19 +1160,9 @@
   function renderSideSit() {
     const box = $('sideSit');
     if (!box) return;
-    const labels = situationLabels();
-    if (!labels.length) { box.replaceChildren(); return; }
-    const L = nowL();
-    box.replaceChildren(h('p', { class: 'side-h' }, '지금 이런 상황이에요'),
-      h('div', { class: 'sit-btns' }, labels.map((label) => {
-        const evs = todayEvents(label, L);
-        const on = evs.length > 0;
-        return h('button', {
-          type: 'button', class: 'sit-btn', 'aria-pressed': String(on),
-          'aria-label': q(label) + (on ? ', 오늘 ' + clockText(evs[evs.length - 1].at) + '에 표시함. 누르면 취소' : ' 상황 표시'),
-          onclick: () => toggleSituation(label)
-        }, label, on ? h('span', { class: 'sit-time num' }, ' ' + clockText(evs[evs.length - 1].at)) : null);
-      })));
+    const row = sitRow(nowL());
+    if (!row) { box.replaceChildren(); return; }
+    box.replaceChildren(h('p', { class: 'side-h' }, '지금 이런 상황이에요'), row);
   }
 
   /* 내가 알려 주는 상황: 상황 루틴에 쓴 상황마다 버튼. 누르면 그 시각이 상황이 생긴 시각이 된다 */
@@ -1183,20 +1173,56 @@
     const key = C.dayKey(L.day);
     return (state.events || []).filter((ev) => ev.label === label && C.logicalKey(ev.at, L.shift) === key);
   }
-  function situationButtons(L) {
+  /* 상황이 많아져도 버튼은 몇 개만: 오늘 누른 상황 + 아직 할 루틴이 남은 상황 중 이 시간대에 자주 누른 순으로 SIT_MAX개까지.
+   * 나머지(연결된 루틴을 오늘 다 한 상황 포함)는 '상황 더보기' 창에서 */
+  const SIT_MAX = 3;
+  function situationState(L) {
     const labels = situationLabels();
-    if (!labels.length) return null;
-    return h('section', { class: 'section', 'aria-labelledby': 'sitH' },
-      h('h3', { id: 'sitH', class: 'muted-h' }, '지금 이런 상황이에요'),
-      h('div', { class: 'sit-btns' }, labels.map((label) => {
-        const evs = todayEvents(label, L);
-        const on = evs.length > 0;
-        return h('button', {
-          type: 'button', class: 'sit-btn', 'aria-pressed': String(on),
-          'aria-label': q(label) + (on ? ', 오늘 ' + clockText(evs[evs.length - 1].at) + '에 표시함. 누르면 취소' : ' 상황 표시'),
-          onclick: () => toggleSituation(label)
-        }, label, on ? h('span', { class: 'sit-time num' }, ' ' + clockText(evs[evs.length - 1].at)) : null);
-      })));
+    const order = C.rankSituations(labels, state.events || [], new Date());
+    const items = order.map((label) => {
+      const evs = todayEvents(label, L);
+      const linked = state.routines.filter((r) => r.anchor && r.anchor.type === 'situation' && r.anchor.label === label);
+      const allDone = linked.length > 0 && linked.every((r) => C.doneOn(state.records, r.id, L.day, L.shift));
+      return { label, evs, on: evs.length > 0, allDone, linked };
+    });
+    const pressed = items.filter((i) => i.on);
+    const rest = items.filter((i) => !i.on && !i.allDone);
+    const shown = pressed.concat(rest.slice(0, Math.max(0, SIT_MAX - pressed.length)));
+    return { items, shown, more: items.length - shown.length };
+  }
+  function sitBtn(it) {
+    const last = it.on ? clockText(it.evs[it.evs.length - 1].at) : null;
+    return h('button', {
+      type: 'button', class: 'sit-btn', 'data-label': it.label, 'aria-pressed': String(it.on),
+      'aria-label': q(it.label) + (it.on ? ', 오늘 ' + last + '에 표시함. 누르면 취소' : ' 상황 표시'),
+      onclick: () => toggleSituation(it.label)
+    }, it.label, it.on ? h('span', { class: 'sit-time num' }, ' ' + last) : null);
+  }
+  function sitRow(L) {
+    const st = situationState(L);
+    if (!st.items.length) return null;
+    return h('div', { class: 'sit-btns' }, st.shown.map(sitBtn),
+      st.more ? h('button', { type: 'button', class: 'sit-btn sit-more', onclick: (ev) => openSitDialog(ev.currentTarget) }, '상황 더보기 (' + st.more + ')') : null);
+  }
+  function renderSitDialog() {
+    const st = situationState(nowL());
+    $('sitBody').replaceChildren(
+      h('p', { class: 'sub' }, '그 상황이 되면 눌러 주세요. 연결된 루틴이 오늘 할 일로 올라와요.'),
+      h('ul', { class: 'sit-list' }, st.items.map((it) => h('li', null, sitBtn(it),
+        h('span', { class: 'sub' }, it.linked.map((r) => r.name).join(', ') + (it.allDone && !it.on ? ' · 오늘 다 했어요' : ''))))));
+  }
+  function openSitDialog(from) {
+    ui.sitReturn = from;
+    renderSitDialog();
+    const d = $('sitDialog');
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  function closeSitDialog() { const d = $('sitDialog'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } }
+  function situationButtons(L) {
+    const row = sitRow(L);
+    if (!row) return null;
+    return h('section', { class: 'section sit-sec', 'aria-labelledby': 'sitH' },
+      h('h3', { id: 'sitH', class: 'muted-h' }, '지금 이런 상황이에요'), row);
   }
   function toggleSituation(label) {
     const L = nowL();
@@ -1209,9 +1235,13 @@
       const linked = state.routines.filter((r) => r.anchor && r.anchor.type === 'situation' && r.anchor.label === label).map((r) => r.name);
       if (commit()) showStatus('info', q(label) + ' 상황이에요.', '연결된 루틴: ' + linked.join(', ') + '. 지금부터 시작까지 걸린 시간을 재요.');
     }
-    const from = document.activeElement && document.activeElement.closest('#sideSit') ? '#sideSit' : '#todayDyn';
+    const ae = document.activeElement;
+    const inDialog = ae && ae.closest('#sitDialog');
+    const from = inDialog ? (ui.sitReturn && ui.sitReturn.closest('#sideSit') ? '#sideSit' : '#todayDyn') : ae && ae.closest('#sideSit') ? '#sideSit' : '#todayDyn';
+    if (inDialog) { ui.sitReturn = null; closeSitDialog(); }
     renderToday();
-    const again = [...document.querySelectorAll(from + ' .sit-btn')].find((b) => b.textContent.startsWith(label));
+    const btns = [...document.querySelectorAll(from + ' .sit-btn')];
+    const again = btns.find((b) => b.dataset.label === label) || btns.find((b) => b.classList.contains('sit-more'));
     if (again) again.focus();
   }
 
@@ -2027,6 +2057,12 @@
     return true;
   }
 
+  /* 주 보기 칸 속 이름: 칸이 좁으면 줄을 바꾸고, 칸 높이에 들어가는 줄 수까지만 보여 준다 (넘치면 …) */
+  function evLabel(name, hh) {
+    const lines = Math.max(1, Math.floor((hh - 3) / 13));
+    return h('span', { 'aria-hidden': 'true', class: 'ev-name', style: '--lines:' + lines }, name);
+  }
+
   function weekStrip(r, week) {
     const L = nowL();
     const ws = week || C.startOfWeek(L.day);
@@ -2645,6 +2681,9 @@
   }
 
   function bindGuide() {
+    $('sitClose').addEventListener('click', closeSitDialog);
+    $('sitDialog').addEventListener('click', (ev) => { if (ev.target === $('sitDialog')) closeSitDialog(); });
+    $('sitDialog').addEventListener('close', () => { if (ui.sitReturn && document.contains(ui.sitReturn)) ui.sitReturn.focus(); });
     const closeStage = () => { const d = $('stageDialog'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } };
     $('stageClose').addEventListener('click', closeStage);
     $('stageDialog').addEventListener('click', (ev) => { if (ev.target === $('stageDialog')) closeStage(); });

@@ -759,3 +759,15 @@ test('저장소: 단계 체크 시간과 새 설정 (시계 모양, 단계 안�
   assert.equal(s({ timerShape: 'ring' }), true);
   assert.equal(s({ stageGuideSeen: 'yes' }), false);
 });
+
+test('상황 버튼 순서: 지금 시간대에 자주 누른 상황이 먼저, 같으면 전체 횟수, 그다음 원래 순서', () => {
+  const now = new Date(2026, 11, 1, 18, 30);
+  const ev = (label, d, hh, mm = 0) => ({ id: label + d + hh, label, at: new Date(2026, 10, d, hh, mm).toISOString() });
+  const events = [ev('집 도착', 28, 18), ev('집 도착', 29, 19), ev('기숙사 출발', 28, 8), ev('기숙사 출발', 29, 8), ev('기숙사 출발', 30, 8), ev('카페 도착', 20, 17, 30)];
+  assert.deepEqual(Calc.rankSituations(['기숙사 출발', '카페 도착', '집 도착', '운동 끝'], events, now), ['집 도착', '카페 도착', '기숙사 출발', '운동 끝']);
+  const morning = new Date(2026, 11, 1, 8, 10);
+  assert.equal(Calc.rankSituations(['집 도착', '기숙사 출발'], events, morning)[0], '기숙사 출발');
+  const old = [{ id: 'x', label: '집 도착', at: new Date(2026, 9, 1, 18).toISOString() }];
+  assert.deepEqual(Calc.rankSituations(['운동 끝', '집 도착'], old, now), ['운동 끝', '집 도착'], '28일보다 오래된 건 세지 않음');
+  assert.equal(Calc.rankSituations(['새벽', '밤'], [{ id: 'n', label: '밤', at: new Date(2026, 10, 30, 23, 50).toISOString() }], new Date(2026, 11, 1, 0, 20))[0], '밤', '자정을 넘어도 가까운 시각');
+});

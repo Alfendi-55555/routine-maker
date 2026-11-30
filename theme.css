@@ -396,3 +396,21 @@ body.landing { display: block; padding-bottom: 0; }
 @media (prefers-color-scheme: dark) {
   .rc-purple, .rc-sky, .rc-lime { --rc-on: #0f1715; --rc-fill: var(--rc); }
 }
+
+/* 캘린더 주 보기: 긴 이름은 잘라 버리지 않고 줄을 바꿔 칸 높이만큼 보여 줌 */
+.ev .ev-name {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 1); line-clamp: var(--lines, 1);
+  white-space: normal; word-break: break-all; overflow-wrap: anywhere; overflow: hidden; line-height: 12px;
+}
+@media (min-width: 1024px) { .ev .ev-name { line-height: 13px; } }
+/* 오늘의 시간(데스크톱) 칸 이름은 한 줄, 넘치면 … */
+.tl-label { text-overflow: ellipsis; }
+
+/* 상황 버튼: 휴대폰 오늘 탭은 한 줄로 두고 넘치면 옆으로 밀어 넘김, 더보기는 점선 */
+.sit-sec .sit-btns { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.sit-btn { flex: none; white-space: nowrap; }
+.sit-more { border-style: dashed; color: var(--muted); }
+#sideSit .sit-more { color: #c9d6bd; }
+.sit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sit-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.sit-list .sub { font-size: 0.8rem; }

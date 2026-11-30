@@ -225,6 +225,25 @@
   function sumSteps(rows) {
     return rows.reduce(function (a, t) { var m = Number(t.min); return a + (Number.isInteger(m) && m > 0 ? m : 0); }, 0);
   }
+  /* 내가 알려 주는 상황 버튼 순서: 지난 28일 동안 지금 시각 앞뒤 90분 안에 누른 횟수가 많은 순,
+   * 같으면 28일 동안 누른 횟수, 그것도 같으면 원래 순서 */
+  function rankSituations(labels, events, now) {
+    var nowMs = now.getTime();
+    var tod = now.getHours() * 60 + now.getMinutes();
+    var near = {}, total = {};
+    (events || []).forEach(function (ev) {
+      var t = Date.parse(ev.at);
+      if (!(t <= nowMs && nowMs - t < 28 * 86400000)) return;
+      var d = new Date(t), m = d.getHours() * 60 + d.getMinutes();
+      var gap = Math.abs(m - tod);
+      gap = Math.min(gap, 1440 - gap);
+      total[ev.label] = (total[ev.label] || 0) + 1;
+      if (gap <= 90) near[ev.label] = (near[ev.label] || 0) + 1;
+    });
+    return labels.map(function (l, i) { return { l: l, i: i }; }).sort(function (a, b) {
+      return ((near[b.l] || 0) - (near[a.l] || 0)) || ((total[b.l] || 0) - (total[a.l] || 0)) || (a.i - b.i);
+    }).map(function (x) { return x.l; });
+  }
   /* 단계 체크 → 단계별 실제 분.
    * 체크한 단계는 바로 앞 체크(없으면 시작)부터 체크한 순간까지. 끝낼 때 체크 안 한 단계가 하나뿐이면 그 단계가 마지막 체크부터 끝까지.
    * 하나도 체크하지 않았거나 둘 이상 남았으면 남은 단계에는 실제 시간을 붙이지 않는다 (지어내지 않음) */
@@ -802,7 +821,7 @@
     DEFAULT_HOLIDAY_OFF: DEFAULT_HOLIDAY_OFF, holidayOff: holidayOff, holidayName: holidayName, blocksForDay: blocksForDay,
     upcomingHolidays: upcomingHolidays, validHolidays: validHolidays,
     dayBlocks: dayBlocks, computeGaps: computeGaps, findOverlaps: findOverlaps,
-    ratioOf: ratioOf, calibration: calibration, lastChange: lastChange, finished: finished, quantile: quantile, backtest: backtest, boxOf: boxOf, activityStats: activityStats, predict: predict, recentSteps: recentSteps, sumSteps: sumSteps, stepActuals: stepActuals, stepInsight: stepInsight, MAX_STEPS: MAX_STEPS, fit: fit, categoryStats: categoryStats,
+    ratioOf: ratioOf, calibration: calibration, lastChange: lastChange, finished: finished, quantile: quantile, backtest: backtest, boxOf: boxOf, activityStats: activityStats, predict: predict, recentSteps: recentSteps, sumSteps: sumSteps, stepActuals: stepActuals, stepInsight: stepInsight, rankSituations: rankSituations, MAX_STEPS: MAX_STEPS, fit: fit, categoryStats: categoryStats,
     anchorToday: anchorToday, pickGap: pickGap,
     weekDone: weekDone, doneOn: doneOn, countsAsDone: countsAsDone, lastWeeks: lastWeeks, missedYesterday: missedYesterday, weekTight: weekTight,
     actualMinutes: actualMinutes, delayMinutes: delayMinutes, compareHalves: compareHalves,

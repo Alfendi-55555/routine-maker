@@ -7,12 +7,12 @@
 <title>루틴메이커</title>
 <meta name="description" content="실제로 걸리는 시간을 재서, 고정 일정 사이 빈 시간에 지킬 수 있는 루틴을 세우는 웹앱">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=b2-9">
-<link rel="stylesheet" href="theme.css?v=b2-9">
-<script defer src="js/calc.js?v=b2-9"></script>
-<script defer src="js/store.js?v=b2-9"></script>
-<script defer src="js/sample.js?v=b2-9"></script>
-<script defer src="js/app.js?v=b2-9"></script>
+<link rel="stylesheet" href="style.css?v=b2-12">
+<link rel="stylesheet" href="theme.css?v=b2-12">
+<script defer src="js/calc.js?v=b2-12"></script>
+<script defer src="js/store.js?v=b2-12"></script>
+<script defer src="js/sample.js?v=b2-12"></script>
+<script defer src="js/app.js?v=b2-12"></script>
 </head>
 <body>
 <a class="skip" href="#main" id="skipLink">본문으로 건너뛰기 (메뉴 지나가기)</a>
@@ -529,6 +529,15 @@
     </ul>
     <p class="sub">모든 루틴에는 최소 시간이 있어요. 타이머가 최소 시간을 넘기면 한 번으로 세고, 그보다 짧게 끝내면 기록만 남아요. 늘 같은 분량인 루틴은 분량을 끝내면 세요.</p>
   </div>
+</dialog>
+
+<!-- 상황 더보기: 상황 버튼이 많을 때 나머지를 여기서 -->
+<dialog id="sitDialog" class="dialog" aria-labelledby="sitTitle">
+  <div class="dialog-head">
+    <h2 id="sitTitle">지금 어떤 상황인가요?</h2>
+    <button type="button" class="btn ghost small" id="sitClose">닫기</button>
+  </div>
+  <div id="sitBody" class="guide-body"></div>
 </dialog>
 
 <!-- 자라는 단계 안내: 루틴 탭의 ? 와 설정에서 -->
