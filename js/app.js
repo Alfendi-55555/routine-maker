@@ -737,7 +737,6 @@
     $('activeKind').textContent = a.kind === 'routine' ? '하는 중 · 루틴' : '하는 중 · 다른 활동';
     $('activeTitle').textContent = a.name;
     const bits = [a.category, '예상 ' + a.estimateMin + '분', clockText(a.startedAt) + ' 시작'];
-    if (a.minMin) bits.push('최소 ' + a.minMin + '분');
     // 막대 위 최소 시간 눈금: 여기를 넘기면 한 번으로 센다
     const tick = $('progressMin');
     tick.hidden = !a.minMin;
@@ -753,12 +752,56 @@
     $('shortConfirm').hidden = true;
     const delay = C.delayMinutes(a.plannedStartAt, a.startedAt);
     if (delay != null) bits.push(delay === 0 ? '제때 시작' : '예정보다 ' + delay + '분 늦게 시작');
-    $('activeMeta').textContent = bits.join(' · ');
-    const stepsLine = $('activeSteps');
-    stepsLine.hidden = !(a.steps && a.steps.length);
-    stepsLine.textContent = a.steps ? '단계 ' + a.steps.map((t) => t.name + ' ' + t.min + '분').join(' · ') : '';
+    // 최소 시간은 링 위 점과 같은 색으로
+    $('activeMeta').replaceChildren(bits.join(' · '),
+      ...(a.minMin ? [' · ', h('span', { class: 'meta-min' }, h('i', { 'aria-hidden': 'true' }), '최소 ' + a.minMin + '분')] : []));
+    renderStepCheck();
+    $('ring').classList.toggle('petal', state.settings.timerShape === 'petal');
     stepTimer();
     timerTick = setInterval(stepTimer, 1000);
+  }
+
+  /* 단계 체크: 체크한 순간까지가 그 단계 시간. 체크를 풀면 그 단계 시간만 지운다 */
+  function elapsedSec(a) { return Math.max(0, Math.floor((Date.now() - Date.parse(a.startedAt)) / 1000)); }
+  function fmtClock(sec) { const m = Math.floor(sec / 60), s = sec % 60; return m + ':' + C.pad(s); }
+  function currentStep(a) { return a.steps ? a.steps.findIndex((t) => t.doneSec == null) : -1; }
+  function lastDoneSec(a) { return a.steps.reduce((m, t) => (t.doneSec != null && t.doneSec > m ? t.doneSec : m), 0); }
+  function renderStepCheck() {
+    const a = state.active, box = $('activeSteps');
+    box.hidden = !(a && a.steps && a.steps.length);
+    if (box.hidden) { box.replaceChildren(); return; }
+    const cur = currentStep(a);
+    const sorted = a.steps.map((t, i) => ({ i, s: t.doneSec })).filter((x) => x.s != null).sort((x, y) => x.s - y.s);
+    const took = {};
+    let prev = 0;
+    sorted.forEach((x) => { took[x.i] = Math.max(1, Math.round((x.s - prev) / 60)); prev = x.s; });
+    const sum = a.steps.reduce((n, t) => n + t.min, 0);
+    box.replaceChildren(
+      h('div', { class: 'sc-head' }, h('h3', { id: 'scH' }, '단계 체크'), h('span', { class: 'sub' }, '체크한 순간까지가 그 단계 시간이에요')),
+      h('ul', { class: 'sc-list', 'aria-labelledby': 'scH' }, a.steps.map((t, i) => {
+        const done = t.doneSec != null;
+        return h('li', { class: 'sc-row' + (done ? ' done' : '') + (i === cur ? ' cur' : '') },
+          h('button', {
+            type: 'button', class: 'sc-check', 'aria-pressed': String(done), 'aria-label': q(t.name) + (done ? ' 끝냄 (누르면 체크 풀기)' : ' 끝냈어요'),
+            onclick: () => toggleStep(i)
+          }, done ? svgIcon('M5 12l5 5L20 7', 15) : null),
+          h('span', { class: 'sc-main' }, h('span', { class: 'sc-name' }, t.name, i === cur ? h('span', { class: 'sc-now' }, '지금') : null),
+            h('span', { class: 'sc-plan' }, '계획 ' + t.min + '분')),
+          h('span', { class: 'sc-time num', id: i === cur ? 'scLive' : null }, done ? took[i] + '분' : i === cur ? fmtClock(elapsedSec(a) - lastDoneSec(a)) : ''));
+      })),
+      h('p', { class: 'sub sc-foot' }, '단계 합계는 ' + sum + '분이에요.' + (a.appMin && a.appMin !== sum ? ' 앱은 기록을 보고 ' + a.appMin + '분으로 예상했어요.' : '')));
+  }
+  function toggleStep(i) {
+    const a = state.active;
+    if (!a || !a.steps || !a.steps[i]) return;
+    const t = a.steps[i];
+    if (t.doneSec != null) delete t.doneSec;
+    else t.doneSec = elapsedSec(a);
+    commit();
+    renderStepCheck();
+    const btn = document.querySelectorAll('#activeSteps .sc-check')[i];
+    if (btn) btn.focus();
+    $('timerLive').textContent = q(t.name) + (t.doneSec != null ? ' 끝냈어요' : ' 체크를 풀었어요');
   }
 
   const RING_LEN = 678.6; // 2π × 108
@@ -774,6 +817,11 @@
     $('progress').classList.toggle('over', frac > 1);
     $('ringBar').setAttribute('stroke-dasharray', (Math.min(1, frac) * RING_LEN).toFixed(1) + ' ' + RING_LEN);
     $('ring').classList.toggle('over', frac > 1);
+    // 꽃잎 시계: 꽃잎 하나 = 예상의 1/12. 다 찬 꽃잎은 진하게, 차는 중인 꽃잎은 옅게
+    const filled = Math.min(12, frac * 12);
+    document.querySelectorAll('#petals path').forEach((p, i) => p.setAttribute('class', i < Math.floor(filled) ? 'on' : i < filled ? 'half' : ''));
+    const live = $('scLive');
+    if (live) live.textContent = fmtClock(total - lastDoneSec(a));
     const pastMin = !!a.minMin && ms >= a.minMin * 60000;
     $('progress').classList.toggle('past-min', pastMin);
     const note = frac >= 1 ? '기본 시간을 채웠어요' : pastMin ? '최소 시간을 채웠어요' : '';
@@ -879,12 +927,18 @@
     };
     if (a.minMin) rec.minMin = a.minMin;
     if (a.appMin) rec.appMin = a.appMin;
-    if (a.steps) rec.steps = a.steps;
+    if (a.steps) rec.steps = stepsForRecord(a, actual * 60);
     state.records.push(rec);
     state.active = null;
     if (commit()) showStatus('info', q(rec.name) + ' 기록했어요. 실제 ' + actual + '분 걸렸어요.', recordSummary(rec, routine));
     renderAll();
     afterActiveEnds();
+  }
+
+  /* 기록에 남길 단계: 이름·예상 분, 체크했다면 단계별 실제 분 */
+  function stepsForRecord(a, totalSec) {
+    if (!a.steps.some((t) => t.doneSec != null)) return a.steps.map((t) => ({ name: t.name, min: t.min }));
+    return C.stepActuals(a.steps, totalSec);
   }
 
   function recordSummary(rec, routine) {
@@ -957,7 +1011,7 @@
         plannedStartAt: a.plannedStartAt || null, startedAt: a.startedAt, endedAt: end.toISOString(), source: 'timer', outcome: 'stopped'
       };
       if (a.appMin) rec.appMin = a.appMin;
-      if (a.steps) rec.steps = a.steps;
+      if (a.steps) rec.steps = stepsForRecord(a, actual * 60);
       state.records.push(rec);
       state.active = null;
       if (commit()) showStatus('info', q(rec.name) + ' 그만둔 일로 남겼어요.', actual + '분 하고 그만뒀어요. 횟수와 예상 비교에서는 빠져요.');
@@ -1258,7 +1312,7 @@
     let lastUp = -Infinity;
     const leaves = marks.map((i) => {
       const p = pct(i.anchor.plannedMin);
-      const down = p - lastUp < 4;
+      const down = p - lastUp < 10; // 이름표가 겹치지 않을 만큼
       if (!down) lastUp = p;
       return h('span', { class: 'tl-mark ' + rc(i.r) + (down ? ' down' : ''), style: 'left:' + p + '%', title: i.r.name + ' · ' + C.fmtHM(i.anchor.plannedMin) },
         h('span', { class: 'tl-label' }, i.r.name));
@@ -1669,7 +1723,14 @@
   /* 기록 줄 표시: 단계로 나눠 예상한 기록 (눌러 볼 것 없이 마우스를 올리면 단계가 보인다) */
   function stepsTag(rec) {
     if (!rec.steps || !rec.steps.length) return null;
-    return h('span', { class: 'tag', title: rec.steps.map((t) => t.name + ' ' + t.min + '분').join(' · ') }, '단계 ' + rec.steps.length);
+    return h('span', { class: 'tag', title: rec.steps.map((t) => t.name + (t.actualMin != null ? ' ' + t.actualMin + '분 / 계획 ' : ' ') + t.min + '분').join(' · ') }, '단계 ' + rec.steps.length);
+  }
+  /* 단계 체크로 남은 단계별 시간 (실제 / 계획) */
+  function stepTimes(rec) {
+    if (!rec.steps || !rec.steps.some((t) => t.actualMin != null)) return null;
+    return h('ul', { class: 'st-times' }, rec.steps.map((t) => h('li', null, h('span', null, t.name),
+      h('span', { class: 'num' + (t.actualMin != null && t.actualMin >= t.min * 1.3 ? ' long' : '') },
+        t.actualMin != null ? t.actualMin + '분' : '–', h('span', { class: 'sub' }, ' / ' + t.min)))));
   }
 
   // ---------- 시간표 사진으로 고정 일정 넣기 ----------
@@ -2050,7 +2111,8 @@
       const sel = open || state.routines[0];
       box.replaceChildren(h('div', { class: 'cols rt-cols' },
         h('aside', { class: 'rt-list', 'aria-label': '내 루틴' },
-          h('div', { class: 'section-head' }, h('h2', null, '내 루틴 ' + state.routines.length + '개')),
+          h('div', { class: 'section-head' }, h('h2', { class: 'with-help' }, '내 루틴 ' + state.routines.length + '개', stageHelpBtn())),
+          stageBanner(),
           h('ul', { class: 'rcards', role: 'list' }, state.routines.map((r) => h('li', null,
             h('button', { type: 'button', class: 'rcard ' + rc(r) + (r.id === sel.id ? ' on' : ''), id: 'rc-' + r.id, 'aria-current': r.id === sel.id ? 'true' : null, onclick: () => openRoutine(r.id) },
               rcardBody(r))))),
@@ -2065,7 +2127,9 @@
     if (!state.routines.length) {
       nodes.push(emptyBox('아직 루틴이 없어요.', '위의 ‘새 루틴 만들기’로 주 1회처럼 작게 하나 만들어 보세요. 한 번에 한두 개로 시작하는 편이 오래가요.'));
     } else {
-      nodes.push(h('div', { class: 'section-head' }, h('h3', null, '내 루틴 ' + state.routines.length + '개')));
+      nodes.push(h('div', { class: 'section-head' }, h('h3', { class: 'with-help' }, '내 루틴 ' + state.routines.length + '개', stageHelpBtn())));
+      const banner = stageBanner();
+      if (banner) nodes.push(banner);
       nodes.push(h('ul', { class: 'rcards', role: 'list' }, state.routines.map((r) => h('li', null,
         h('button', { type: 'button', class: 'rcard ' + rc(r), id: 'rc-' + r.id, onclick: () => openRoutine(r.id) }, rcardBody(r))))));
     }
@@ -2283,6 +2347,9 @@
     const sec = h('section', { class: 'card', 'aria-labelledby': 'rdRecH' },
       h('div', { class: 'section-head' }, h('h3', { id: 'rdRecH' }, '기록'), h('span', { class: 'sub num' }, all.length + '개')));
     if (!all.length) { sec.append(h('p', { class: 'sub' }, '아직 기록이 없어요.')); return sec; }
+    const ins = C.stepInsight(all.filter(C.finished));
+    if (ins) sec.append(h('p', { class: 'st-insight' }, '단계 체크로 보면 ' + q(ins.name) + josa(ins.name, '이', '가') + ' 계획보다 보통 ' + C.round1(ins.ratio) + '배 걸려요 (' + ins.n + '번)'));
+    else if (all.some((x) => x.steps && x.steps.length)) sec.append(h('p', { class: 'sub' }, '하는 중에 단계를 체크하면 단계마다 걸린 시간이 남아요.'));
     // 기록 사이에 시간을 바꾼 시점 (최신 기록부터 내려가며, 그 기록보다 뒤에 바꾼 것을 위에 끼운다)
     const changes = (r.history || []).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     let ci = 0;
@@ -2299,6 +2366,8 @@
           h('span', null, dateText(x.startedAt) + ' ', h('span', { class: 'num' }, clockText(x.startedAt))),
           h('span', null, h('b', null, x.actualMin + '분'), !C.finished(x) ? h('span', { class: 'tag' }, '그만둠') : C.countsAsDone(x) ? null : h('span', { class: 'tag' }, '최소 미만'), x.source === 'manual' ? h('span', { class: 'tag' }, '직접 입력') : null, stepsTag(x)),
           pencilBtn(q(x.name) + ' ' + dateText(x.startedAt) + ' 기록 고치기', () => (ui.editRecord === x.id ? closeRecordEdit(x.id) : openRecordEdit(x.id, 'detail')), 'edit')));
+      const times = stepTimes(x);
+      if (times) li.append(times);
       if (ui.editRecord === x.id && ui.editWhere === 'detail') li.append(recordEditForm(x, r));
       return li;
     })));
@@ -2542,7 +2611,44 @@
     $('settingsDialog').addEventListener('close', () => { $('importConfirm').hidden = true; $('clearConfirm').hidden = true; $('btnSettings').focus(); });
   }
 
+  /* 자라는 단계 안내: 루틴 탭의 ? 로 언제든, 루틴이 있을 때 처음 한 번은 목록 위에 */
+  function stageCards() {
+    const st = [['seed', '씨앗', '1–2'], ['sprout', '새싹', '3–6'], ['leaf', '잎', '7–13'], ['flower', '꽃', '14+']];
+    return h('div', { class: 'stage-cards' }, st.map(([k, name, n]) => h('div', { class: 'stage-card st-' + k },
+      svgIcon(STAGE_ICON[k], 26), h('b', null, name), h('span', { class: 'num' }, n))));
+  }
+  function openStageGuide(ev) {
+    ui.guideReturn = ev && ev.currentTarget ? ev.currentTarget : document.activeElement;
+    const d = $('stageDialog');
+    $('stageBody').replaceChildren(stageCards(),
+      h('p', null, '카드 오른쪽 숫자는 끊기지 않고 이어 온 횟수예요. 매일·요일 루틴은 일, 주 몇 번 루틴은 주, 상황 루틴은 번으로 세요.'),
+      h('p', { class: 'sub' }, '한 번 놓쳐도 바로 다시 하면 이어져요. 숫자가 커지면 그림이 씨앗에서 꽃으로 자라요.'));
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  function stageBanner() {
+    if (state.settings.stageGuideSeen || !state.routines.length) return null;
+    return h('section', { class: 'stage-banner', 'aria-labelledby': 'stageBH' },
+      h('div', { class: 'section-head' }, h('h3', { id: 'stageBH' }, '이어 가면 루틴이 자라요'), h('span', { class: 'kind-tag situation' }, '처음 한 번')),
+      stageCards(),
+      h('p', { class: 'sub' }, '오른쪽 숫자는 끊기지 않고 이어 온 횟수예요. 한 번 놓쳐도 바로 다시 하면 이어져요.'),
+      h('div', { class: 'now-foot' }, h('span', { class: 'sub' }, '다시 보려면 위의 ? 를 눌러요'),
+        h('button', {
+          type: 'button', class: 'btn primary small', onclick: () => {
+            state.settings = Object.assign({}, state.settings, { stageGuideSeen: true });
+            commit(); renderRoutines(); const b = document.querySelector('.stage-help'); if (b) b.focus();
+          }
+        }, '알겠어요')));
+  }
+  function stageHelpBtn() {
+    return h('button', { type: 'button', class: 'help-btn stage-help', 'aria-label': '자라는 단계 알아보기', title: '자라는 단계 알아보기', onclick: openStageGuide },
+      svgIcon('M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01', 20));
+  }
+
   function bindGuide() {
+    const closeStage = () => { const d = $('stageDialog'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } };
+    $('stageClose').addEventListener('click', closeStage);
+    $('stageDialog').addEventListener('click', (ev) => { if (ev.target === $('stageDialog')) closeStage(); });
+    $('stageDialog').addEventListener('close', () => { if (ui.guideReturn && document.contains(ui.guideReturn)) ui.guideReturn.focus(); });
     document.querySelectorAll('[data-guide]').forEach((el) => el.addEventListener('click', openGuide));
     const close = () => { const dlg = $('guideDialog'); if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); } };
     $('guideClose').addEventListener('click', close);
@@ -2788,6 +2894,17 @@
     $('sBuffer').value = String(state.settings.bufferMin);
     const off = C.holidayOff(state.settings);
     document.querySelectorAll('input[name="sHolidayOff"]').forEach((el) => { el.checked = off.includes(el.value); });
+    document.querySelectorAll('input[name="sTimerShape"]').forEach((el) => { el.checked = el.value === (state.settings.timerShape || 'ring'); });
+  }
+  function bindTimerShape() {
+    document.querySelectorAll('input[name="sTimerShape"]').forEach((el) => el.addEventListener('change', () => {
+      if (!el.checked) return;
+      state.settings = Object.assign({}, state.settings, { timerShape: el.value });
+      commit();
+      $('timerShapeNote').textContent = '하는 중 시계를 ' + (el.value === 'petal' ? '꽃잎' : '원형') + '으로 바꿨어요.';
+      $('ring').classList.toggle('petal', el.value === 'petal');
+    }));
+    $('btnStageAgain').addEventListener('click', () => { closeSettings(); openStageGuide(); ui.guideReturn = $('btnSettings'); });
   }
 
   function bindSettingsForm() {
@@ -2800,10 +2917,10 @@
       const buf = $('sBuffer').value.trim();
       if (!/^\d+$/.test(buf) || Number(buf) > 30) errs.push(setErr('sBuffer', '0~30 사이의 분으로 적어 주세요'));
       if (focusFirst(errs)) return;
-      state.settings = {
+      state.settings = Object.assign({}, state.settings, {
         dayStart: $('sDayStart').value, dayEnd: $('sDayEnd').value, bufferMin: Number(buf),
         holidayOff: C.holidayOff(state.settings)
-      };
+      });
       const over = C.rolloverMin(state.settings) > 0;
       if (commit()) showStatus('info', '하루 설정을 저장했어요.', state.settings.dayStart + '–' + state.settings.dayEnd + (over ? '(다음 날)' : '') +
         ', 전환 시간 ' + state.settings.bufferMin + '분' + (over ? '. 자정부터 ' + state.settings.dayEnd + '까지 한 일은 전날로 쳐요.' : ''));
@@ -3450,9 +3567,16 @@
     bindSuggestions();
     bindHolidayForm();
     bindSettingsForm();
+    bindTimerShape();
     bindData();
 
     const res = S.load();
+    // 아무 기록도 없이 처음 열면 앱 소개를 한 번 보여 준다
+    if (res.ok && res.data === null && !location.hash) {
+      let seen = true;
+      try { seen = localStorage.getItem('routinemaker.introSeen') === '1'; if (!seen) localStorage.setItem('routinemaker.introSeen', '1'); } catch (e) { /* 저장소를 못 쓰면 보내지 않음 */ }
+      if (!seen) { location.replace('intro.html'); return; }
+    }
     if (!res.ok) {
       state = S.empty();
       if (res.reason === 'storage') {

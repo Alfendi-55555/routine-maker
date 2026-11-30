@@ -225,6 +225,38 @@
   function sumSteps(rows) {
     return rows.reduce(function (a, t) { var m = Number(t.min); return a + (Number.isInteger(m) && m > 0 ? m : 0); }, 0);
   }
+  /* 단계 체크 → 단계별 실제 분.
+   * 체크한 단계는 바로 앞 체크(없으면 시작)부터 체크한 순간까지. 끝낼 때 체크 안 한 단계가 하나뿐이면 그 단계가 마지막 체크부터 끝까지.
+   * 하나도 체크하지 않았거나 둘 이상 남았으면 남은 단계에는 실제 시간을 붙이지 않는다 (지어내지 않음) */
+  function stepActuals(steps, totalSec) {
+    var out = steps.map(function (t) { return { name: t.name, min: t.min }; });
+    var done = [];
+    steps.forEach(function (t, i) { if (t.doneSec != null && t.doneSec <= totalSec) done.push({ i: i, s: t.doneSec }); });
+    done.sort(function (a, b) { return a.s - b.s; });
+    var prev = 0;
+    done.forEach(function (x) { out[x.i].actualMin = Math.max(1, Math.round((x.s - prev) / 60)); prev = x.s; });
+    var left = out.filter(function (t) { return t.actualMin == null; });
+    if (done.length && left.length === 1 && totalSec > prev) left[0].actualMin = Math.max(1, Math.round((totalSec - prev) / 60));
+    return out;
+  }
+  /* 같은 루틴의 단계 기록에서 계획보다 가장 오래 걸리는 단계: 같은 이름이 2번 이상 있고 보통(중앙값) 1.3배 넘게 걸릴 때만 */
+  function stepInsight(records) {
+    var by = {};
+    records.forEach(function (r) {
+      (r.steps || []).forEach(function (t) {
+        if (t.actualMin == null || !(t.min > 0)) return;
+        (by[t.name] = by[t.name] || []).push(t.actualMin / t.min);
+      });
+    });
+    var best = null;
+    Object.keys(by).forEach(function (name) {
+      var xs = by[name];
+      if (xs.length < 2) return;
+      var m = median(xs);
+      if (m >= 1.3 && (!best || m > best.ratio)) best = { name: name, ratio: m, n: xs.length };
+    });
+    return best;
+  }
   function predict(planMin, cal) { return cal ? round5(planMin * cal.ratio) : planMin; }
 
   /* 'fits' 들어가요 / 'min' 최소 시간만큼만 / 'tight' 빠듯해요 */
@@ -770,7 +802,7 @@
     DEFAULT_HOLIDAY_OFF: DEFAULT_HOLIDAY_OFF, holidayOff: holidayOff, holidayName: holidayName, blocksForDay: blocksForDay,
     upcomingHolidays: upcomingHolidays, validHolidays: validHolidays,
     dayBlocks: dayBlocks, computeGaps: computeGaps, findOverlaps: findOverlaps,
-    ratioOf: ratioOf, calibration: calibration, lastChange: lastChange, finished: finished, quantile: quantile, backtest: backtest, boxOf: boxOf, activityStats: activityStats, predict: predict, recentSteps: recentSteps, sumSteps: sumSteps, MAX_STEPS: MAX_STEPS, fit: fit, categoryStats: categoryStats,
+    ratioOf: ratioOf, calibration: calibration, lastChange: lastChange, finished: finished, quantile: quantile, backtest: backtest, boxOf: boxOf, activityStats: activityStats, predict: predict, recentSteps: recentSteps, sumSteps: sumSteps, stepActuals: stepActuals, stepInsight: stepInsight, MAX_STEPS: MAX_STEPS, fit: fit, categoryStats: categoryStats,
     anchorToday: anchorToday, pickGap: pickGap,
     weekDone: weekDone, doneOn: doneOn, countsAsDone: countsAsDone, lastWeeks: lastWeeks, missedYesterday: missedYesterday, weekTight: weekTight,
     actualMinutes: actualMinutes, delayMinutes: delayMinutes, compareHalves: compareHalves,

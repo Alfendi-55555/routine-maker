@@ -721,3 +721,41 @@ test('보정: 최근 10개 기록만 본다', () => {
   assert.equal(Calc.calibration(rs, { routineId: 'r1', category: '공부' }).ratio, 1);
   assert.equal(Calc.RECENT, 10);
 });
+
+test('단계 체크: 단계별 실제 분 (체크 사이 시간, 하나만 남으면 끝까지, 체크 없으면 붙이지 않음)', () => {
+  const two = Calc.stepActuals([{ name: '안건 정리', min: 15, doneSec: 14 * 60 }, { name: '회의록 작성', min: 25 }], 40 * 60);
+  assert.deepEqual(two.map((t) => t.actualMin), [14, 26]);
+  assert.equal(two[0].doneSec, undefined, '기록에는 doneSec를 남기지 않음');
+  const order = Calc.stepActuals([{ name: 'a', min: 5, doneSec: 600 }, { name: 'b', min: 5, doneSec: 300 }, { name: 'c', min: 5 }], 900);
+  assert.deepEqual(order.map((t) => t.actualMin), [5, 5, 5], '체크한 순서대로 나눔');
+  const many = Calc.stepActuals([{ name: 'a', min: 5, doneSec: 300 }, { name: 'b', min: 5 }, { name: 'c', min: 5 }], 900);
+  assert.deepEqual(many.map((t) => t.actualMin), [5, undefined, undefined], '둘 이상 남으면 지어내지 않음');
+  const none = Calc.stepActuals([{ name: 'a', min: 5 }], 900);
+  assert.equal(none[0].actualMin, undefined);
+  assert.equal(Calc.stepActuals([{ name: 'a', min: 5, doneSec: 10 }, { name: 'b', min: 5 }], 20)[0].actualMin, 1, '1분 미만은 1분');
+});
+
+test('단계 체크: 계획보다 오래 걸리는 단계 (2번 이상, 보통 1.3배 넘을 때만)', () => {
+  const r = (steps) => ({ steps });
+  assert.deepEqual(Calc.stepInsight([r([{ name: '작성', min: 25, actualMin: 50 }, { name: '정리', min: 15, actualMin: 15 }]), r([{ name: '작성', min: 25, actualMin: 45 }])]),
+    { name: '작성', ratio: 1.9, n: 2 });
+  assert.equal(Calc.stepInsight([r([{ name: '작성', min: 25, actualMin: 50 }])]), null, '한 번뿐이면 말하지 않음');
+  assert.equal(Calc.stepInsight([r([{ name: '작성', min: 25, actualMin: 27 }]), r([{ name: '작성', min: 25, actualMin: 30 }])]), null);
+  assert.equal(Calc.stepInsight([r([{ name: '작성', min: 25 }]), r([{ name: '작성', min: 25 }])]), null, '체크 안 한 기록은 셈하지 않음');
+});
+
+test('저장소: 단계 체크 시간과 새 설정 (시계 모양, 단계 안내 봤는지)', () => {
+  const d = Store.empty();
+  d.records.push(rec({ steps: [{ name: '가', min: 10, actualMin: 12 }, { name: '나', min: 5 }] }));
+  d.settings.timerShape = 'petal';
+  d.settings.stageGuideSeen = true;
+  assert.equal(Store.validate(d), true);
+  const bad = (step) => { const x = Store.empty(); x.records.push(rec({ steps: [step] })); return Store.validate(x); };
+  assert.equal(bad({ name: '가', min: 10, actualMin: 0 }), false);
+  assert.equal(bad({ name: '가', min: 10, doneSec: -1 }), false);
+  assert.equal(bad({ name: '가', min: 10, doneSec: 1.5 }), false);
+  const s = (over) => { const x = Store.empty(); Object.assign(x.settings, over); return Store.validate(x); };
+  assert.equal(s({ timerShape: 'square' }), false);
+  assert.equal(s({ timerShape: 'ring' }), true);
+  assert.equal(s({ stageGuideSeen: 'yes' }), false);
+});

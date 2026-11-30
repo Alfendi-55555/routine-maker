@@ -269,3 +269,121 @@
   .rc-mustard { --rc: #d8b752; }
   .rc-brown { --rc: #c39a7a; }
 }
+
+/* ---------- 하는 중: 단계 체크 ---------- */
+.step-check { justify-self: stretch; text-align: left; display: grid; gap: 6px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+.sc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.sc-head h3 { font-size: 0.92rem; }
+.sc-head .sub { font-size: 0.78rem; }
+.sc-list { list-style: none; margin: 0; padding: 0; }
+.sc-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dotted var(--line); }
+.sc-row:last-child { border-bottom: 0; }
+.sc-check { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 2px solid var(--field); background: transparent; color: var(--accent-ink); cursor: pointer; }
+.sc-row.cur .sc-check { border-color: var(--accent); }
+.sc-row.done .sc-check { background: var(--accent); border-color: var(--accent); }
+.sc-row.done .sc-check svg { stroke-width: 2.6; }
+.sc-main { flex: 1; min-width: 0; display: grid; }
+.sc-name { font-weight: 600; }
+.sc-row.done .sc-name { color: var(--muted); }
+.sc-row.cur .sc-name { font-weight: 700; }
+.sc-now { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--cream); color: var(--cream-ink); font-size: 0.72rem; font-weight: 700; }
+.sc-plan { font-size: 0.78rem; color: var(--muted); }
+.sc-time { flex: none; font-weight: 600; }
+.sc-row.done .sc-time { color: var(--accent); }
+.sc-foot { font-size: 0.8rem; padding-top: 6px; border-top: 1px dotted var(--line); }
+
+/* 기록 속 단계별 시간 */
+.st-times { list-style: none; margin: 0 0 10px; padding: 8px 12px; display: grid; gap: 3px; border-radius: 10px; background: var(--bg); font-size: 0.84rem; }
+.st-times li { display: flex; justify-content: space-between; gap: 10px; }
+.st-times .long { color: var(--warn); font-weight: 700; }
+.st-times .sub { font-size: 0.78rem; font-weight: 400; }
+.st-insight { padding: 8px 12px; border-radius: 10px; background: var(--cream); color: var(--cream-ink); font-size: 0.88rem; font-weight: 600; }
+
+/* ---------- 꽃잎 시계 ---------- */
+#petals { display: none; }
+.ring.petal #petals { display: inline; }
+.ring.petal .ring-track, .ring.petal .ring-bar { display: none; }
+#petals path { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+#petals path.on { fill: var(--accent); stroke: none; }
+#petals path.half { fill: var(--sage); stroke: none; }
+#petals .petal-core { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.ring.petal + .timer { font-size: clamp(1.4rem, 7vw, 1.9rem); }
+.ring.over #petals path.on { fill: var(--terra); }
+
+/* 설정: 시계 모양 고르기 */
+.shape-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.shape-card { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 8px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--surface); cursor: pointer; text-align: center; font-weight: 600; }
+.shape-card input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.shape-card small { display: block; font-size: 0.74rem; font-weight: 400; color: var(--muted); }
+.shape-card:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.shape-card:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- 루틴: 자라는 단계 안내 ---------- */
+.stage-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.stage-card { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); }
+.stage-card b { color: var(--ink); font-size: 0.88rem; }
+.stage-card .num { font-size: 0.75rem; color: var(--muted); }
+.stage-card.st-seed { background: var(--chip); color: #8c7556; }
+.stage-card.st-flower { background: color-mix(in srgb, #c2607a 16%, var(--surface)); color: #c2607a; }
+.stage-banner { display: grid; gap: 10px; padding: 16px; border: 1.5px solid var(--sage); border-radius: 18px; background: var(--surface); box-shadow: 0 6px 18px rgba(35, 48, 31, 0.08); }
+.stage-banner .now-foot { border-top: 1px dotted var(--line); padding-top: 10px; }
+.with-help .help-btn { color: var(--muted); }
+
+/* 캘린더·오늘 범례: 예전 주황 대신 B-2 색 */
+.legend .lg-dot::before { background: var(--accent); }
+.legend .lg-rec::before, .wk-legend .lg-rec::before { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.legend .lg-plan::before, .wk-legend .lg-plan::before { background: transparent; box-shadow: none; border: 1.5px dashed var(--muted); }
+
+/* ---------- 랜딩(앱 소개) ---------- */
+body.landing { display: block; padding-bottom: 0; }
+.ld-wrap { max-width: 1120px; margin: 0 auto; padding-inline: 20px; }
+.ld-top { display: flex; align-items: center; justify-content: space-between; min-height: 68px; }
+.landing .brand { font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+.landing main { display: grid; gap: 56px; padding-bottom: 56px; }
+.landing h1 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.28; letter-spacing: -0.02em; }
+.landing h2 { font-size: clamp(1.35rem, 3.6vw, 1.9rem); line-height: 1.35; margin: 4px 0 18px; }
+.ld-kicker { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; color: var(--warn); }
+.ld-lead { font-size: 1.08rem; color: var(--muted); max-width: 30em; }
+.ld-hero { display: grid; gap: 24px; align-items: center; padding-top: 12px; }
+.ld-hero-text { display: grid; gap: 16px; }
+.ld-cta { min-height: 52px; padding: 0 24px; font-size: 1rem; }
+.ld-art { max-width: 420px; justify-self: center; width: 100%; }
+.ld-disc { fill: var(--accent-soft); }
+.ld-on path { fill: var(--accent); }
+.ld-half { fill: var(--sage); }
+.ld-off path { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.ld-core { fill: var(--surface); stroke: var(--line); stroke-width: 2; }
+.ld-vine { stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; fill: none; }
+.ld-bark { fill: var(--bark); }
+.ld-now { fill: var(--terra); stroke: var(--cream); stroke-width: 4; }
+.ld-band { background: var(--surface); border-block: 1px solid var(--line); padding-block: 48px; }
+.ld-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; }
+.ld-steps li { display: grid; gap: 8px; padding-top: 16px; border-top: 2px solid var(--accent); }
+.ld-steps p { color: var(--muted); }
+.ld-n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.ld-two { display: grid; gap: 40px; }
+.ld-two > div { display: grid; gap: 12px; align-content: start; }
+.ld-two h2 { margin-bottom: 4px; }
+.ld-mirror { gap: 14px; padding: 20px; }
+.ld-bars { display: grid; grid-template-columns: 72px 1fr 60px; gap: 12px; align-items: center; }
+.ld-bars > :nth-child(3n) { text-align: right; }
+.ld-bar { height: 14px; border-radius: 7px; }
+.ld-bar.mine { background: #cdbe9f; }
+.ld-bar.app { background: var(--accent); width: 87%; }
+.ld-bars b { color: var(--accent); }
+.ld-dots { display: flex; gap: 5px; }
+.ld-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-mid); }
+.ld-stages .stage-card { padding: 16px 4px; }
+.ld-dark { background: var(--side); color: #f2ede1; padding-block: 36px; }
+.ld-dark .ld-wrap { display: grid; gap: 12px; }
+.ld-dark p { max-width: 46em; }
+.ld-end { display: grid; justify-items: center; gap: 18px; text-align: center; }
+@media (min-width: 860px) {
+  .ld-hero { grid-template-columns: 1.1fr 1fr; padding-top: 32px; }
+  .ld-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ld-two { grid-template-columns: 1fr 1fr; }
+}
+
+/* 하는 중: 최소 시간 글자와 링 위 점을 같은 색으로 */
+.meta-min { color: var(--warn); font-weight: 700; white-space: nowrap; }
+.meta-min i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: var(--terra); vertical-align: 1px; }

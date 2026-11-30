@@ -37,6 +37,9 @@
     if (a === b || (b < a && (b > 240 || a < 240))) return false;
     // 공휴일에 쉬는 고정 일정 종류 (없어도 됨)
     if (s.holidayOff != null && !(Array.isArray(s.holidayOff) && s.holidayOff.every(function (k) { return typeof k === 'string'; }))) return false;
+    // 하는 중 시계 모양 (없으면 원형), 루틴 단계 안내를 봤는지 (없어도 됨)
+    if (s.timerShape != null && s.timerShape !== 'ring' && s.timerShape !== 'petal') return false;
+    if (s.stageGuideSeen != null && typeof s.stageGuideSeen !== 'boolean') return false;
     return Number.isInteger(s.bufferMin) && s.bufferMin >= 0 && s.bufferMin <= 30;
   }
   function validBlock(b) {
@@ -82,7 +85,12 @@
       (r.history == null || (Array.isArray(r.history) && r.history.every(validChange)));
   }
   var MAX_STEPS = 12;
-  function validStep(t) { return !!t && isStr(t.name, 30) && isPos(t.min, 720); }
+  /* 단계: 이름과 예상 분. 하는 중에 체크하면 doneSec(시작부터 몇 초에 끝냈는지), 끝낸 뒤에는 actualMin(그 단계에 걸린 분) */
+  function validStep(t) {
+    return !!t && isStr(t.name, 30) && isPos(t.min, 720) &&
+      (t.doneSec == null || (Number.isInteger(t.doneSec) && t.doneSec >= 0)) &&
+      (t.actualMin == null || isPos(t.actualMin, 1440));
+  }
   function validEntry(e, finished) {
     if (!e || !isStr(e.id) || (e.kind !== 'routine' && e.kind !== 'task')) return false;
     if (!isStr(e.name, 50) || !isStr(e.category, 20) || !isPos(e.estimateMin, 720) || !isDate(e.startedAt)) return false;

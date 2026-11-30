@@ -5,54 +5,91 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>루틴메이커 소개</title>
-<meta name="description" content="의지 대신 기록으로, 지킬 수 있는 루틴을 만드는 웹앱 루틴메이커 소개">
+<meta name="description" content="목표는 행동으로, 시간은 거울로. 빈 시간에 맞는 루틴을 세우고 걸린 시간으로 예상을 바로잡는 웹앱 루틴메이커 소개">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css?v=b2-6">
+<link rel="stylesheet" href="theme.css?v=b2-6">
 </head>
-<body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand-row">
-      <span class="brand">루틴메이커</span>
-      <span class="about">앱 소개</span>
-    </div>
-    <a class="btn primary small" href="index.html">앱 열기</a>
-  </div>
+<body class="landing">
+<header class="ld-top ld-wrap">
+  <span class="brand">루틴메이커</span>
+  <a class="btn primary small" href="index.html">바로 열기</a>
 </header>
 
-<main class="wrap intro">
-  <section class="hero">
-    <p class="eyebrow">고정 일정 사이에 루틴을 세우는 대학생을 위한 앱</p>
-    <h1>의지 대신 기록으로,<br>지킬 수 있는 루틴을 만들어요.</h1>
-    <p class="lead">내가 실제로 걸리는 시간을 재고, 그 시간으로 수업·통학 사이 빈 시간에 들어갈 루틴을 세워요. 규칙이 습관이 되는지도 기록으로 보여 드려요.</p>
-    <div class="row">
-      <a class="btn primary" href="index.html">앱 시작하기</a>
-      <a class="btn ghost" href="index.html#sample">예시 데이터로 둘러보기</a>
+<main>
+  <section class="ld-hero ld-wrap" aria-labelledby="heroH">
+    <div class="ld-hero-text">
+      <p class="ld-kicker">빈 시간 · 루틴 · 기록</p>
+      <h1 id="heroH">목표는 행동으로,<br>시간은 거울로.</h1>
+      <p class="ld-lead">오늘 빈 시간에 맞는 루틴을 알려 주고, 실제로 걸린 시간을 모아 내 예상을 조금씩 바로잡아 줘요.</p>
+      <div class="row">
+        <a class="btn primary ld-cta" href="index.html">시작하기</a>
+        <a class="btn ld-cta" href="index.html#sample">예시 기록으로 둘러보기</a>
+      </div>
+      <p class="sub">가입 없이 바로 써요 · 기록은 이 기기에만 저장돼요</p>
+    </div>
+    <div class="ld-art" aria-hidden="true">
+      <svg viewBox="0 0 400 330" width="100%">
+        <circle cx="200" cy="150" r="140" class="ld-disc"/>
+        <g transform="translate(200 150) scale(0.78) translate(-160 -160)">
+          <g class="ld-on"><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(30 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(60 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(90 160 160)"/></g>
+          <path class="ld-half" d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(120 160 160)"/>
+          <g class="ld-off"><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(150 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(180 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(210 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(240 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(270 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(300 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(330 160 160)"/></g>
+          <circle cx="160" cy="160" r="50" class="ld-core"/>
+          <circle cx="160" cy="160" r="9" fill="#d18a2e"/>
+        </g>
+        <path d="M10 312H390" class="ld-vine"/>
+        <rect x="70" y="304" width="56" height="16" rx="8" class="ld-bark"/>
+        <rect x="250" y="304" width="44" height="16" rx="8" class="ld-bark"/>
+        <path d="M150 312c-6.5-6-6.5-16 0-23c6.5 7 6.5 17 0 23z" fill="#5873b8"/>
+        <path d="M320 312c-6.5-6-6.5-16 0-23c6.5 7 6.5 17 0 23z" fill="#d18a2e"/>
+        <path d="M333 312c-6.5 6-6.5 14 0 16c6.5-2 6.5-10 0-16z" fill="#c2607a"/>
+        <circle cx="196" cy="312" r="7" class="ld-now"/>
+      </svg>
     </div>
   </section>
 
-  <section class="intro-sec" aria-labelledby="forH">
-    <h2 id="forH">이런 분께 맞아요</h2>
-    <ul class="ticks">
-      <li>과제·복습 시간을 늘 짧게 잡아서 계획이 밀리는 분</li>
-      <li>"주 3회 복습"을 정해도 언제 할지 정하지 않아서 결국 못 하는 분</li>
-      <li>한두 번 놓치면 루틴 자체를 놓아 버리는 분</li>
-    </ul>
+  <section class="ld-band" aria-labelledby="howH">
+    <div class="ld-wrap">
+      <p class="ld-kicker">이렇게 써요</p>
+      <h2 id="howH">세 단계면 충분해요</h2>
+      <ol class="ld-steps">
+        <li><span class="ld-n">1</span><h3>고정 일정 넣기</h3><p>수업·통학·알바처럼 매주 같은 일정을 넣으면 남는 빈 시간이 보여요. 시간표 사진으로도 넣을 수 있어요.</p></li>
+        <li><span class="ld-n">2</span><h3>루틴 심기</h3><p>‘수업 끝나면’, ‘집 도착하면’처럼 시작 신호와 기본·최소 시간을 정해요. 바쁜 날엔 최소만 해도 한 번이에요.</p></li>
+        <li><span class="ld-n">3</span><h3>하고, 체크하기</h3><p>타이머를 켜고 단계를 체크하며 해요. 끝나면 걸린 시간이 단계별로 남아요.</p></li>
+      </ol>
+    </div>
   </section>
 
-  <section class="intro-sec" aria-labelledby="howH">
-    <h2 id="howH">이렇게 써요</h2>
-    <ol class="steps">
-      <li><strong>캘린더</strong>에 수업·통학·알바처럼 매주 반복되는 고정 일정을 넣어요. 그걸 빼고 남는 시간이 빈 시간이 돼요.</li>
-      <li><strong>루틴</strong>을 만들어요. 얼마나 자주, 기본·최소 몇 분, 언제 시작할지(예: 수업 끝나면)를 정해요.</li>
-      <li><strong>오늘</strong> 탭에서 지금 남은 시간에 들어가는 루틴을 보고 시작해요. 끝나면 실제 걸린 시간이 기록돼요.</li>
-      <li><strong>돌아보기</strong>에서 활동마다 예상과 실제가 얼마나 다른지 봐요. 앱은 그 차이로 다음 예상을 보정하고, 무리한 규칙은 기록에 맞게 고치자고 제안해요.</li>
-    </ol>
+  <section class="ld-wrap ld-two" aria-label="시간은 거울 · 이어 가면 자라요">
+    <div>
+      <p class="ld-kicker">시간은 거울</p>
+      <h2>내 예상과 실제의 차이를<br>앱이 기억해요</h2>
+      <div class="card ld-mirror">
+        <div class="ld-bars">
+          <span class="sub">내 예상</span><span class="ld-bar mine"></span><span class="num">45분</span>
+          <span class="sub">실제 8번</span><span class="ld-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="num sub">34~44</span>
+          <b>앱 예상</b><span class="ld-bar app"></span><b class="num">39분</b>
+        </div>
+        <p class="sub">기록이 3번 쌓이면 다음 예상을 보정해요. 내가 정한 시간은 그대로 두고, 고칠지는 직접 정해요.</p>
+      </div>
+    </div>
+    <div>
+      <p class="ld-kicker">이어 가면 자라요</p>
+      <h2>씨앗에서 꽃까지</h2>
+      <div class="stage-cards ld-stages">
+        <div class="stage-card st-seed"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16.5a4 3 0 1 0 8 0a4 3 0 1 0-8 0M5 20.5h14"/></svg><b>씨앗</b><span class="num">1–2번</span></div>
+        <div class="stage-card"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 13C12 9 9.5 6.5 5 6.5 5 10.5 7.5 13 12 13ZM12 13C12 9.5 14.5 7.5 19 7.5 19 11 16.5 13 12 13Z"/></svg><b>새싹</b><span class="num">3–6번</span></div>
+        <div class="stage-card"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M12 16c0-3-2.5-5-6-5c0 3 2.5 5 6 5zM12 12c0-3 2.5-5 6-5c0 3-2.5 5-6 5zM12 9c0-2 1-4 3-5"/></svg><b>잎</b><span class="num">7–13번</span></div>
+        <div class="stage-card st-flower"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-9M9.8 4.8a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M13.4 8.4a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M6.2 8.4a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M9.8 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0"/></svg><b>꽃</b><span class="num">14번+</span></div>
+      </div>
+      <p class="sub">끊기지 않고 이어 온 횟수만큼 자라요. 한 번 놓쳐도 바로 다시 하면 이어져요.</p>
+    </div>
   </section>
 
-  <section class="intro-sec" aria-labelledby="ruleH">
-    <h2 id="ruleH">지키는 원칙 두 가지</h2>
+  <section class="ld-wrap" aria-labelledby="ruleH">
+    <p class="ld-kicker">지키는 원칙</p>
+    <h2 id="ruleH">두 가지만 약속해요</h2>
     <div class="principles">
       <div>
         <h3>목표는 행동, 시간은 거울</h3>
@@ -65,12 +102,18 @@
     </div>
   </section>
 
-  <section class="intro-sec" aria-labelledby="dataH">
-    <h2 id="dataH">기록은 어디에 저장되나요</h2>
-    <p>이 브라우저(localStorage)에만 저장돼요. 로그인도, 기록 전송도 없어요. 단계 나누기의 ‘AI 추천받기’(할 일 이름과 카테고리)와 ‘시간표 사진으로 넣기’(고른 사진 한 장)를 누를 때만 AI에 보내요. 기기를 바꿀 때는 설정(톱니바퀴) › 기록 관리에서 내보내고 새 기기에서 가져오면 돼요.</p>
+  <section class="ld-dark" aria-labelledby="dataH">
+    <div class="ld-wrap">
+      <h2 id="dataH" class="sr-only">기록은 어디에 저장되나요</h2>
+      <p>기록은 이 브라우저(localStorage)에만 저장돼요. 로그인도, 기록 전송도 없어요. 기기를 바꿀 때는 설정 › 기록 관리에서 내보내고 새 기기에서 가져오면 돼요.</p>
+      <p>AI는 ‘AI 추천받기’(할 일 이름과 카테고리)와 ‘시간표 사진으로 넣기’(고른 사진 한 장)를 누를 때만 써요. 단계 이름과 일정 후보를 추천할 뿐, 시간은 추천하지 않아요.</p>
+    </div>
   </section>
 
-  <p><a class="btn primary" href="index.html">앱 시작하기</a></p>
+  <section class="ld-wrap ld-end">
+    <h2>오늘 빈 시간부터 볼까요?</h2>
+    <a class="btn primary ld-cta" href="index.html">시작하기</a>
+  </section>
 </main>
 </body>
 </html>
