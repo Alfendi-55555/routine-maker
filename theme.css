@@ -30,7 +30,7 @@
   --sage: #a8bc9b;
   --block: #d8cdb6;
   --block-past: #e6dfcf;
-  --field: #8c8a7a;
+  --field: #807e6e;          /* 입력칸 경계: 바탕 3.5 · 카드 3.9 · 칸 안 4.0 */
   --chip: #ede6d6;
   --ok: #3b5a36;
   --warn: #8e4426;
@@ -387,3 +387,12 @@ body.landing { display: block; padding-bottom: 0; }
 /* 하는 중: 최소 시간 글자와 링 위 점을 같은 색으로 */
 .meta-min { color: var(--warn); font-weight: 700; white-space: nowrap; }
 .meta-min i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: var(--terra); vertical-align: 1px; }
+
+/* 접근성: 보태니컬 루틴 색 칸 위 글자 대비 4.5:1 이상 (2026-11-30 계산)
+ * 흰 글자: 파랑 4.61 · 갈색 4.90 · 보라/분홍/청록은 칸을 85%로 어둡게 해서 5.19 / 5.24 / 5.18
+ * 진한 글자: 주황 5.15 · 겨자 5.19 · 고사리는 칸을 조금 밝게(흰색 10%) 해서 5.11 */
+.rc-purple, .rc-sky { --rc-fill: color-mix(in srgb, var(--rc) 85%, #000000); --rc-on: #ffffff; }
+.rc-lime { --rc-fill: color-mix(in srgb, var(--rc) 90%, #ffffff); --rc-on: #1e2b29; }
+@media (prefers-color-scheme: dark) {
+  .rc-purple, .rc-sky, .rc-lime { --rc-on: #0f1715; --rc-fill: var(--rc); }
+}

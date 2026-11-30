@@ -2349,7 +2349,7 @@
     if (!all.length) { sec.append(h('p', { class: 'sub' }, '아직 기록이 없어요.')); return sec; }
     const ins = C.stepInsight(all.filter(C.finished));
     if (ins) sec.append(h('p', { class: 'st-insight' }, '단계 체크로 보면 ' + q(ins.name) + josa(ins.name, '이', '가') + ' 계획보다 보통 ' + C.round1(ins.ratio) + '배 걸려요 (' + ins.n + '번)'));
-    else if (all.some((x) => x.steps && x.steps.length)) sec.append(h('p', { class: 'sub' }, '하는 중에 단계를 체크하면 단계마다 걸린 시간이 남아요.'));
+    else if (all.some((x) => x.steps && x.steps.length) && !all.some((x) => x.steps && x.steps.some((t) => t.actualMin != null))) sec.append(h('p', { class: 'sub' }, '하는 중에 단계를 체크하면 단계마다 걸린 시간이 남아요.'));
     // 기록 사이에 시간을 바꾼 시점 (최신 기록부터 내려가며, 그 기록보다 뒤에 바꾼 것을 위에 끼운다)
     const changes = (r.history || []).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     let ci = 0;
