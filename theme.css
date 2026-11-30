@@ -1,0 +1,271 @@
+/* 글꼴: IBM Plex Sans KR (SIL Open Font License 1.1, fonts/license.txt) — 저장소에 직접 두고 씀, 외부 접속 없음 */
+@font-face { font-family: "IBM Plex Sans KR"; font-style: normal; font-weight: 400; font-display: swap;
+  src: local("IBM Plex Sans KR Regular"), local("IBMPlexSansKR-Regular"), url("fonts/IBMPlexSansKR-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans KR"; font-style: normal; font-weight: 500; font-display: swap;
+  src: local("IBM Plex Sans KR Medium"), local("IBMPlexSansKR-Medium"), url("fonts/IBMPlexSansKR-Medium.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans KR"; font-style: normal; font-weight: 600; font-display: swap;
+  src: local("IBM Plex Sans KR SemiBold"), local("IBMPlexSansKR-SemiBold"), url("fonts/IBMPlexSansKR-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans KR"; font-style: normal; font-weight: 700; font-display: swap;
+  src: local("IBM Plex Sans KR Bold"), local("IBMPlexSansKR-Bold"), url("fonts/IBMPlexSansKR-Bold.woff2") format("woff2"); }
+
+/* 루틴메이커 B-2 보태니컬 테마 — style.css 위에 덮어쓴다
+   크림색 종이 · 짙은 숲색(주 색) · 테라코타(지금·시간) · 나무껍질색(고정 일정) · 고딕체 하나 */
+:root {
+  --bg: #f2ede1;
+  --surface: #fbf8f0;
+  --ink: #23301f;
+  --muted: #5a6352;
+  --line: #dcd4c2;
+  --accent: #3b5a36;
+  --accent-ink: #fbf8f0;
+  --accent-soft: #e3edda;
+  --teal-ink: #3b5a36;
+  --teal-mid: #6e9a4a;
+  --mint: #3b5a36;
+  --cream: #f2dccd;          /* 지금: 테라코타 옅은 색 */
+  --cream-ink: #6e3219;
+  --terra: #b4613c;
+  --bark: #d8cdb6;
+  --bark-ink: #4a3f2c;
+  --sage: #a8bc9b;
+  --block: #d8cdb6;
+  --block-past: #e6dfcf;
+  --field: #8c8a7a;
+  --chip: #ede6d6;
+  --ok: #3b5a36;
+  --warn: #8e4426;
+  --high: #a3341f;
+  --ok-bg: #e3edda;
+  --warn-bg: #f2dccd;
+  --high-bg: #f6ded6;
+  --focus: #3b5a36;
+  --side: #2c4229;
+  --font: "IBM Plex Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  --mono: var(--font);
+  --radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161c14;
+    --surface: #1f271c;
+    --ink: #e8ecdf;
+    --muted: #a9b39f;
+    --line: #34402f;
+    --accent: #9cc28a;
+    --accent-ink: #142011;
+    --accent-soft: #283a24;
+    --teal-ink: #b5d6a5;
+    --teal-mid: #8fb070;
+    --mint: #9cc28a;
+    --cream: #3e2a1f;
+    --cream-ink: #f3d2bf;
+    --terra: #e08c63;
+    --bark: #4a4232;
+    --bark-ink: #e8dcc2;
+    --sage: #5b7050;
+    --block: #4a4232;
+    --block-past: #2e2a22;
+    --field: #7d8574;
+    --chip: #2a3326;
+    --ok: #b5d6a5;
+    --warn: #f0a37e;
+    --high: #ff9a85;
+    --ok-bg: #283a24;
+    --warn-bg: #3e2a1f;
+    --high-bg: #43221b;
+    --focus: #9cc28a;
+    --side: #121a10;
+  }
+}
+
+/* 숫자도 같은 고딕체, 폭만 맞춤 */
+.num { font-family: var(--font); font-variant-numeric: tabular-nums; }
+
+/* 버튼: 알약 모양 */
+.btn { border-radius: 999px; padding: 8px 18px; border-color: #cfc6b0; }
+.btn.small { padding: 4px 12px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.start-btn { border-radius: 999px; }
+.new-btn, .other-btn, .steps-open { border-radius: 999px; }
+.field input, .field select { border-radius: 12px; background: #fffdf7; }
+@media (prefers-color-scheme: dark) {
+  .btn { border-color: var(--line); }
+  .field input, .field select { background: var(--bg); }
+}
+.daypick input:checked + span, .chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* 카드 */
+.card, .item, .rlist, .rcard, .ruti-card, .tt-row { border-radius: 18px; }
+.dialog { border-radius: 22px; }
+.status.toast { background: var(--ink); color: var(--bg); }
+.banner { border-radius: 14px; }
+
+/* ---------- 상단·탭: 휴대폰은 위에 이름, 아래에 탭 막대 ---------- */
+.brand { color: var(--ink); }
+.brand::before {
+  content: ""; display: inline-block; width: 24px; height: 24px; margin-right: 8px; vertical-align: -5px;
+  background: url("favicon.svg") center / contain no-repeat;
+}
+@media (max-width: 1023px) {
+  body { padding-bottom: 76px; }
+  .topbar { background: var(--bg); border-bottom-color: transparent; }
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line);
+  }
+  .tabs [role="tab"] {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 56px; padding: 0; border: 0; margin: 0; border-radius: 14px;
+    font-size: 0.74rem; color: var(--muted);
+  }
+  .tabs [role="tab"][aria-selected="true"] { color: var(--accent); background: transparent; }
+  .tabs [role="tab"][aria-selected="true"] .tab-ic { background: var(--accent-soft); }
+  .tab-ic { display: block; width: 44px; height: 28px; padding: 4px 12px; border-radius: 999px; }
+  .brand-row { flex: 1; padding-block: 12px; }
+  .status.toast { bottom: 92px; }
+}
+
+/* ---------- 데스크톱: 짙은 숲색 왼쪽 메뉴 + 배경 가지 ---------- */
+@media (min-width: 1024px) {
+  .topbar {
+    background-color: var(--side); color: #f2ede1; border-right: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 190'%3E%3Cg opacity='.16' fill='%23C9D6BD'%3E%3Cpath d='M150 186C120 140 92 96 46 12' fill='none' stroke='%23C9D6BD' stroke-width='2' stroke-linecap='round'/%3E%3Cpath transform='translate(136.3 163.6) rotate(-79) scale(1.07)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(123.5 142.3) rotate(5) scale(.99)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(111.1 120.8) rotate(-79) scale(.91)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(98.7 98.9) rotate(4) scale(.84)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(85.8 76.2) rotate(-81) scale(.77)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(72 52.5) rotate(1) scale(.70)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(59.5 33.3) rotate(-85) scale(.64)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(46 12) rotate(-118) scale(.58)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: -40px calc(100% + 30px); background-size: 220px 260px;
+  }
+  .brand { color: #f2ede1; }
+  .tabs [role="tab"] { color: #d7dfcf; border-radius: 999px; min-height: 46px; padding: 0 16px; }
+  .tabs [role="tab"]:hover { background: rgba(242, 237, 225, 0.1); color: #f2ede1; }
+  .tabs [role="tab"][aria-selected="true"] { background: #f2ede1; color: #23301f; }
+  .about, .settings-btn { color: #c9d6bd; }
+  .about:hover, .settings-btn:hover { color: #f2ede1; background: rgba(242, 237, 225, 0.1); }
+  .side-h { color: #c9d6bd; }
+  .side-extra .btn, .side-extra .new-btn { background: transparent; color: #f2ede1; border: 1px solid rgba(242, 237, 225, 0.4); }
+  .side-extra .btn:hover, .side-extra .new-btn:hover { background: rgba(242, 237, 225, 0.1); }
+  #sideSit .sit-btn { background: transparent; color: #f2ede1; border-color: rgba(242, 237, 225, 0.4); }
+  #sideSit .sit-btn[aria-pressed="true"] { background: #f2ede1; color: #23301f; }
+  #sideSit .sub, #sideSit .kind-h, #sideSit p { color: #c9d6bd; }
+  .free-big { display: inline; margin-left: 10px; font-size: 2.9rem; }
+}
+
+/* ---------- 오늘: 날짜는 작게, 남은 빈 시간을 크게 ---------- */
+.day-date { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.today-head .day-head h2.free-h { font-size: 1.5rem; line-height: 1.3; }
+.free-big { display: block; font-size: 2.5rem; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* 지금 카드: 테라코타 표 + 점선 안쪽 테두리 (표본 라벨) */
+.now-block {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 16px;
+  box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7px var(--line);
+}
+.now-head { justify-self: start; padding: 3px 12px; border-radius: 999px; background: var(--cream); color: var(--cream-ink); }
+.now-name { font-size: 1.3rem; }
+.now-name.name-link { font-size: 1.3rem; }
+.now-block .sub { color: var(--muted); opacity: 1; }
+.now-block .link-btn { color: var(--accent); }
+.fit-chip { background: transparent; color: var(--accent); padding: 0; }
+.now-foot { border-top: 1px dotted #cfc6b0; padding-top: 10px; }
+
+/* ---------- 오늘의 시간: 덩굴 ---------- */
+.tl-track { padding: 26px 0 22px; }
+.tl-track .timeline, .day-card .tl-track .timeline { height: 16px; background: transparent; overflow: visible; border-radius: 0; }
+.timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2.6px; margin-top: -1.3px; border-radius: 2px; background: var(--sage); }
+.tl-gap { top: 50%; bottom: auto; height: 2.6px; margin-top: -1.3px; background: var(--mint); border-radius: 2px; }
+.tl-gap.past { background: var(--sage); opacity: 1; }
+.tl-block, .tl-block.past { top: 0; bottom: 0; border-radius: 999px; background: var(--bark); }
+.tl-block.past { background: var(--block-past); }
+.tl-block .tl-label { color: var(--bark-ink); }
+.tl-rec { top: 4px; bottom: 4px; border-radius: 999px; }
+.tl-track > .tl-mark { top: 10px; width: 14px; height: 24px; margin-left: -7px; border-radius: 0; background: none; z-index: 2; }
+.tl-track > .tl-mark.down { top: 34px; }
+.tl-mark::before { content: ""; position: absolute; inset: 0; background: var(--rc, var(--accent)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 24'%3E%3Cpath d='M7 24C1 19 1 7 7 0c6 7 6 19 0 24z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 24'%3E%3Cpath d='M7 24C1 19 1 7 7 0c6 7 6 19 0 24z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.tl-mark.down::before { transform: scaleY(-1); }
+.tl-mark .tl-label { display: none; }
+.tl-track .tl-now { top: 10px; bottom: 10px; width: 0; background: none; border-left: 1.5px dashed var(--terra); }
+.tl-track .tl-now::after {
+  content: ""; position: absolute; left: -8px; top: 50%; margin-top: -7px; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--terra); box-shadow: 0 0 0 4px var(--cream);
+}
+.legend .lg-block::before { background: var(--bark); border-radius: 5px; }
+.legend .lg-gap::before { height: 2.6px; vertical-align: 3px; background: var(--mint); }
+.legend .lg-now::before { width: 9px; height: 9px; border-radius: 50%; background: var(--terra); }
+.legend .lg-mark::before {
+  width: 8px; height: 14px; border-radius: 0; vertical-align: -2px; background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 24'%3E%3Cpath d='M7 24C1 19 1 7 7 0c6 7 6 19 0 24z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 24'%3E%3Cpath d='M7 24C1 19 1 7 7 0c6 7 6 19 0 24z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.legend .lg-rec::before { background: var(--accent); border-radius: 5px; }
+@media (min-width: 1024px) {
+  .tl-track { padding: 34px 0 30px; }
+  .day-card .tl-track .timeline { height: 22px; }
+  .tl-track > .tl-mark { top: 21px; }
+  .tl-track > .tl-mark.down { top: 45px; }
+  .tl-mark .tl-label {
+    display: block; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%);
+    padding: 0 0 2px; font-size: 0.72rem; font-weight: 700; line-height: 1.2; color: var(--ink); white-space: nowrap;
+  }
+  .tl-mark.down .tl-label { bottom: auto; top: 100%; padding: 2px 0 0; }
+  .tl-block .tl-label { line-height: 22px; }
+}
+
+/* ---------- 하는 중: 원형 타이머 ---------- */
+.active { border: 1px solid var(--line); border-radius: 22px; justify-items: center; text-align: center; }
+.active .row, .active form, .active .confirm { justify-self: stretch; text-align: left; }
+.active .row#activeButtons { justify-content: center; }
+.progress { display: none; }
+.ring-wrap { position: relative; width: min(250px, 70vw); aspect-ratio: 1; display: grid; place-items: center; margin: 4px 0; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ring-track { fill: none; stroke: var(--chip); stroke-width: 14; }
+.ring-bar { fill: none; stroke: var(--accent); stroke-width: 14; stroke-linecap: round; }
+.ring.over .ring-bar { stroke: var(--terra); }
+.ring-min { fill: var(--terra); stroke: var(--surface); stroke-width: 3; }
+.ring-wrap .timer { position: relative; font-size: clamp(2.4rem, 12vw, 3.2rem); }
+.active-note { background: var(--cream); color: var(--cream-ink); justify-self: center; }
+@media (prefers-reduced-motion: no-preference) { .ring-bar { transition: stroke-dasharray 0.6s linear; } }
+
+/* ---------- 루틴: 자라는 단계 배지 ---------- */
+.sbadge { border-radius: 14px; min-width: 50px; padding: 7px 6px; }
+.rcard { padding: 14px; }
+.rcard.on { border-color: var(--accent); background: var(--surface); box-shadow: 0 4px 12px rgba(35, 48, 31, 0.08); }
+.rtag { background: var(--chip); border-color: transparent; color: #4a5443; }
+@media (prefers-color-scheme: dark) { .rtag { color: var(--muted); } }
+
+/* 캘린더·돌아보기 */
+.view-toggle { border-radius: 999px; background: var(--chip); }
+.view-toggle button { border-radius: 999px; }
+.wk-col.today { background-color: color-mix(in srgb, var(--sage) 16%, var(--surface)); }
+.wk-now { border-top-color: var(--terra); }
+.wk-now::before { background: var(--terra); }
+.ev.fixed { border-radius: 7px; }
+.k-class { --k: #cdbe9f; --k-text: #3e3524; }
+.k-commute { --k: #d8cdb6; --k-text: #4a3f2c; }
+.k-work { --k: #c2b08c; --k-text: #3e3524; }
+.k-etc { --k: #e2d9c4; --k-text: #4a3f2c; }
+@media (prefers-color-scheme: dark) {
+  .k-class { --k: #5a5040; --k-text: #f0e6d2; }
+  .k-commute { --k: #4a4232; --k-text: #e8dcc2; }
+  .k-work { --k: #665a43; --k-text: #f0e6d2; }
+  .k-etc { --k: #3f392d; --k-text: #e8dcc2; }
+}
+.cal-day.today .cal-num, .wk-day.today b { background: var(--accent); color: var(--accent-ink); }
+.kpi.accent, .tile.accent { border-radius: 14px; }
+
+/* 루틴 색: 보태니컬 톤 (수레국화 · 금잔화 · 라벤더 · 장미 · 고사리 · 청록 · 겨자 · 갈색) */
+.rc-blue { --rc: #5873b8; }
+.rc-orange { --rc: #d18a2e; }
+.rc-purple { --rc: #8a76b5; }
+.rc-pink { --rc: #c2607a; }
+.rc-lime { --rc: #6e9a4a; }
+.rc-sky { --rc: #3d8c8c; }
+.rc-mustard { --rc: #b8962a; }
+.rc-brown { --rc: #8c6a4f; }
+@media (prefers-color-scheme: dark) {
+  .rc-blue { --rc: #8aa2e0; }
+  .rc-orange { --rc: #e6a75a; }
+  .rc-purple { --rc: #b3a2dc; }
+  .rc-pink { --rc: #e38aa1; }
+  .rc-lime { --rc: #9cc28a; }
+  .rc-sky { --rc: #6fbcbc; }
+  .rc-mustard { --rc: #d8b752; }
+  .rc-brown { --rc: #c39a7a; }
+}

@@ -742,6 +742,14 @@
     const tick = $('progressMin');
     tick.hidden = !a.minMin;
     if (a.minMin) tick.style.left = Math.min(100, a.minMin / a.estimateMin * 100) + '%';
+    // 원형 타이머의 최소 시간 점: 12시 방향에서 시계 방향으로
+    const ringMin = $('ringMin');
+    ringMin.style.display = a.minMin ? '' : 'none';
+    if (a.minMin) {
+      const ang = Math.min(1, a.minMin / a.estimateMin) * 2 * Math.PI;
+      ringMin.setAttribute('cx', (125 + 108 * Math.sin(ang)).toFixed(1));
+      ringMin.setAttribute('cy', (125 - 108 * Math.cos(ang)).toFixed(1));
+    }
     $('shortConfirm').hidden = true;
     const delay = C.delayMinutes(a.plannedStartAt, a.startedAt);
     if (delay != null) bits.push(delay === 0 ? '제때 시작' : '예정보다 ' + delay + '분 늦게 시작');
@@ -753,6 +761,7 @@
     timerTick = setInterval(stepTimer, 1000);
   }
 
+  const RING_LEN = 678.6; // 2π × 108
   function stepTimer() {
     const a = state.active;
     if (!a) return;
@@ -763,6 +772,8 @@
     const frac = ms / (a.estimateMin * 60000);
     $('progressBar').style.width = Math.min(100, frac * 100) + '%';
     $('progress').classList.toggle('over', frac > 1);
+    $('ringBar').setAttribute('stroke-dasharray', (Math.min(1, frac) * RING_LEN).toFixed(1) + ' ' + RING_LEN);
+    $('ring').classList.toggle('over', frac > 1);
     const pastMin = !!a.minMin && ms >= a.minMin * 60000;
     $('progress').classList.toggle('past-min', pastMin);
     const note = frac >= 1 ? '기본 시간을 채웠어요' : pastMin ? '최소 시간을 채웠어요' : '';
@@ -1026,11 +1037,14 @@
     ui.lastMinute = L.nowMin;
 
     const nodes = [];
+    const freeLeft = gaps.reduce((sum, g) => sum + g.remaining, 0);
     nodes.push(h('div', { class: 'today-head' },
       h('div', { class: 'day-head' },
-        h('h2', { id: 'todayH', tabindex: '-1' }, (L.day.getMonth() + 1) + '월 ' + L.day.getDate() + '일 ' + C.DAY_NAMES[L.weekday] + '요일' +
+        h('p', { class: 'day-date' }, (L.day.getMonth() + 1) + '월 ' + L.day.getDate() + '일 ' + C.DAY_NAMES[L.weekday] + '요일' +
           (L.nowMin >= 1440 ? ' 밤' : ''),
           ctx.holiday ? h('span', { class: 'pill holiday' }, ctx.holiday) : null),
+        h('h2', { id: 'todayH', tabindex: '-1', class: 'free-h' }, '오늘 남은 빈 시간',
+          h('span', { class: 'free-big' }, freeLeft ? C.fmtDuration(freeLeft) : '없어요')),
         skipped.length ? h('p', { class: 'sub' }, '공휴일이라 ' + skipped.map((b) => q(b.name)).join(', ') + josa(skipped[skipped.length - 1].name, '은', '는') + ' 빼고 계산했어요.') : null),
       reviewBanner()));
 
@@ -1236,16 +1250,21 @@
       const st = Math.round((Date.parse(x.startedAt) - L.day.getTime()) / 60000);
       bar.append(h('span', { class: 'tl-rec ' + rc(findRoutine(x.routineId)), style: pos(st, st + x.actualMin), title: x.name + ' · ' + clockText(x.startedAt) + ' · ' + x.actualMin + '분' }));
     });
-    // 시각 루틴: 고정 일정처럼 그 시각부터 걸리는 시간만큼 막대에 (할 차례)
+    // 시각 루틴(목록용): 그 시각부터 걸리는 시간
     const timed = infos.filter((i) => i.todo && i.anchor.type === 'time' && i.anchor.today && i.anchor.plannedMin < de);
-    timed.forEach((i) => bar.append(h('span', {
-      class: 'tl-plan ' + rc(i.r), style: pos(i.anchor.plannedMin, i.anchor.plannedMin + i.predBase),
-      title: i.r.name + ' · ' + C.fmtHM(i.anchor.plannedMin) + '–' + C.fmtHM(i.anchor.plannedMin + i.predBase)
-    }, h('span', { class: 'tl-label' }, i.r.name))));
-    // 그 밖의 시작 신호(고정 일정이 끝나면 등)는 점으로
-    const marks = infos.filter((i) => i.todo && i.anchor.type !== 'time' && i.anchor.today && i.anchor.plannedMin != null && i.anchor.plannedMin >= ds && i.anchor.plannedMin <= de);
+    // 할 차례 루틴은 모두 줄기에 수직으로 선 루틴 색 잎. 바로 앞 잎과 가까우면 줄기 아래쪽으로
+    const marks = infos.filter((i) => i.todo && i.anchor.today && i.anchor.plannedMin != null && i.anchor.plannedMin >= ds && i.anchor.plannedMin <= de)
+      .sort((a, b) => a.anchor.plannedMin - b.anchor.plannedMin);
+    let lastUp = -Infinity;
+    const leaves = marks.map((i) => {
+      const p = pct(i.anchor.plannedMin);
+      const down = p - lastUp < 4;
+      if (!down) lastUp = p;
+      return h('span', { class: 'tl-mark ' + rc(i.r) + (down ? ' down' : ''), style: 'left:' + p + '%', title: i.r.name + ' · ' + C.fmtHM(i.anchor.plannedMin) },
+        h('span', { class: 'tl-label' }, i.r.name));
+    });
     const track = h('div', { class: 'tl-track', 'aria-hidden': 'true' },
-      marks.map((i) => h('span', { class: 'tl-mark ' + rc(i.r), style: 'left:' + pct(i.anchor.plannedMin) + '%', title: i.r.name + ' · ' + C.fmtHM(i.anchor.plannedMin) })),
+      leaves,
       bar,
       nowMin >= ds && nowMin <= de ? h('span', { class: 'tl-now', style: 'left:' + pct(nowMin) + '%' }) : null);
 
@@ -1287,8 +1306,7 @@
       h('div', { class: 'legend', 'aria-hidden': 'true' },
         h('span', { class: 'lg-block' }, '고정 일정'), h('span', { class: 'lg-gap' }, '빈 시간'),
         doneRecs.length ? h('span', { class: 'lg-rec' }, '한 루틴') : null,
-        timed.length ? h('span', { class: 'lg-plan' }, '시각 루틴(할 차례)') : null,
-        marks.length ? h('span', { class: 'lg-mark' }, '루틴 시작 신호') : null, h('span', { class: 'lg-now' }, '지금')),
+        marks.length ? h('span', { class: 'lg-mark' }, '할 차례 루틴 (루틴 색)') : null, h('span', { class: 'lg-now' }, '지금')),
       list);
   }
 
@@ -1993,8 +2011,17 @@
     return sc === 'situation' ? null : rtag(ICON_REPEAT, sc === 'days' ? daysGoal(r.days) : perWeekText(r.perWeek));
   }
   /* 연속 기록: 새싹 + 숫자 (0이면 없음). 큰 배지는 루틴 목록, 작은 알약은 줄 안에서 */
+  /* 자라는 단계: 씨앗 1–2 · 새싹 3–6 · 잎 7–13 · 꽃 14+ (0이면 씨앗). 이름은 쓰지 않고 그림으로만 */
+  const STAGE_ICON = {
+    seed: 'M8 16.5a4 3 0 1 0 8 0a4 3 0 1 0-8 0M5 20.5h14',
+    sprout: ICON_SPROUT,
+    leaf: 'M12 21V9M12 16c0-3-2.5-5-6-5c0 3 2.5 5 6 5zM12 12c0-3 2.5-5 6-5c0 3-2.5 5-6 5zM12 9c0-2 1-4 3-5',
+    flower: 'M12 22v-9M9.8 4.8a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M13.4 8.4a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M6.2 8.4a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M9.8 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0'
+  };
+  function stageOf(n) { return n >= 14 ? 'flower' : n >= 7 ? 'leaf' : n >= 3 ? 'sprout' : 'seed'; }
+  function stageIcon(n, size) { return svgIcon(STAGE_ICON[stageOf(n)], size); }
   function streakPill(r, st) {
-    return st.current ? h('span', { class: 'spill ' + rc(r) }, svgIcon(ICON_SPROUT, 13), st.current + st.unit) : null;
+    return st.current ? h('span', { class: 'spill ' + rc(r) }, stageIcon(st.current, 13), st.current + st.unit) : null;
   }
 
   /* 루틴 카드 속: 이름, 조건·빈도 칩, 이번 주 막대와 숫자, 오른쪽 연속 배지 (읽어 주는 문장은 따로) */
@@ -2012,7 +2039,7 @@
         h('span', { class: 'rtags', 'aria-hidden': 'true' }, tags),
         h('span', { class: 'rweek', 'aria-hidden': 'true' }, weekStrip(r), h('span', { class: 'rweek-n' }, count)),
         h('span', { class: 'sr-only' }, kindName(r) + ', ' + routineSummary(r))),
-      h('span', { class: 'sbadge' + (st.current ? '' : ' zero'), 'aria-hidden': 'true' }, svgIcon(ICON_SPROUT, 18), h('b', null, String(st.current)), h('small', null, st.unit))
+      h('span', { class: 'sbadge' + (st.current ? '' : ' zero'), 'aria-hidden': 'true' }, stageIcon(st.current, 18), h('b', null, String(st.current)), h('small', null, st.unit))
     ];
   }
 
@@ -2108,7 +2135,7 @@
       info.todo && !info.doneToday ? fitLine(info) : null,
       h('div', { class: 'tiles' },
         h('div', { class: 'tile' }, h('span', null, '이번 주'), h('b', null, info.situation ? info.done + ' / ' + info.target + '번' : info.done + ' / ' + info.target)),
-        h('div', { class: 'tile accent ' + rc(r) }, h('span', { class: 'tile-ic' }, svgIcon(ICON_SPROUT, 14), '연속'), h('b', null, st.current + st.unit)),
+        h('div', { class: 'tile accent ' + rc(r) }, h('span', { class: 'tile-ic' }, stageIcon(st.current, 14), '연속'), h('b', null, st.current + st.unit)),
         h('div', { class: 'tile' }, h('span', null, '최고'), h('b', null, st.best + st.unit))),
       h('div', { class: 'row' },
         h('button', { type: 'button', class: 'btn small ghost', onclick: () => openPanel(r.id, 'manual') }, '타이머 없이 기록')));
@@ -2843,7 +2870,7 @@
       tile('루틴에 쓴 시간', C.fmtDuration(routineMin(recs)) || '0분', '지난주 ' + (C.fmtDuration(routineMin(prevRecs)) || '0분')),
       tile('다른 활동 · 예상 대비', taskRatio != null ? taskRatio.toFixed(1) + '배' : '–', tasks.length ? '기록 ' + tasks.length + '개' : '이 주에는 기록이 없어요'),
       isNow && top && top.st.current
-        ? tile(h('span', { class: 'tile-ic' }, svgIcon(ICON_SPROUT, 14), '가장 긴 연속'), top.st.current + top.st.unit, top.r.name, 'accent ' + rc(top.r))
+        ? tile(h('span', { class: 'tile-ic' }, stageIcon(top.st.current, 14), '가장 긴 연속'), top.st.current + top.st.unit, top.r.name, 'accent ' + rc(top.r))
         : tile('기록한 날', new Set(recs.map((x) => C.logicalKey(x.startedAt, shift()))).size + '일', '7일 중'));
 
     // 루틴별 표

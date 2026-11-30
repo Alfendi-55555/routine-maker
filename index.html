@@ -8,6 +8,7 @@
 <meta name="description" content="실제로 걸리는 시간을 재서, 고정 일정 사이 빈 시간에 지킬 수 있는 루틴을 세우는 웹앱">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
 <script defer src="js/calc.js"></script>
 <script defer src="js/store.js"></script>
 <script defer src="js/sample.js"></script>
@@ -24,10 +25,10 @@
       <a class="about" href="intro.html">앱 소개</a>
     </div>
     <nav class="tabs" role="tablist" aria-label="화면">
-      <button type="button" role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true"><svg class="tab-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>오늘</button>
-      <button type="button" role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="false" tabindex="-1"><svg class="tab-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>캘린더</button>
-      <button type="button" role="tab" id="tab-routines" aria-controls="panel-routines" aria-selected="false" tabindex="-1"><svg class="tab-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>루틴</button>
-      <button type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1"><svg class="tab-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>돌아보기</button>
+      <button type="button" role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true"><svg class="tab-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M5.6 5.6L7 7M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z"/></svg>오늘</button>
+      <button type="button" role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="false" tabindex="-1"><svg class="tab-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16"/></svg>캘린더</button>
+      <button type="button" role="tab" id="tab-routines" aria-controls="panel-routines" aria-selected="false" tabindex="-1"><svg class="tab-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14v-5M12 9c0-2.8-2-4.5-5-4.5 0 2.8 2 4.5 5 4.5zM12 11c0-2.5 2-4 4.5-4 0 2.5-2 4-4.5 4zM6 14h12l-1.5 7h-9z"/></svg>루틴</button>
+      <button type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1"><svg class="tab-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>돌아보기</button>
     </nav>
     <!-- 설정: 탭 줄 맨 오른쪽 (데스크톱은 왼쪽 메뉴 맨 아래) -->
     <button type="button" class="icon-btn settings-btn" id="btnSettings" aria-label="설정" title="설정">
@@ -51,7 +52,14 @@
   <section id="active" class="active" aria-labelledby="activeTitle" hidden>
     <p class="eyebrow" id="activeKind">하는 중</p>
     <h2 id="activeTitle" tabindex="-1"></h2>
-    <p class="timer num" id="timer" aria-hidden="true">00:00</p>
+    <div class="ring-wrap">
+      <svg class="ring" id="ring" viewBox="0 0 250 250" aria-hidden="true">
+        <circle class="ring-track" cx="125" cy="125" r="108"/>
+        <circle class="ring-bar" id="ringBar" cx="125" cy="125" r="108" stroke-dasharray="0 678.6" transform="rotate(-90 125 125)"/>
+        <circle class="ring-min" id="ringMin" cx="125" cy="17" r="8"/>
+      </svg>
+      <p class="timer num" id="timer" aria-hidden="true">00:00</p>
+    </div>
     <p class="sr-only" id="timerLive" aria-live="polite"></p>
     <div class="progress" id="progress" aria-hidden="true"><span id="progressBar"></span><i id="progressMin" title="최소 시간" hidden></i></div>
     <p class="active-note" id="activeNote" hidden></p>
