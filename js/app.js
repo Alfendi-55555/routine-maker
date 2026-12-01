@@ -1323,6 +1323,12 @@
     const pct = (m) => (Math.min(Math.max(m, ds), de) - ds) / total * 100;
     const pos = (a, b) => 'left:' + pct(a) + '%;width:' + Math.max(0, pct(b) - pct(a)) + '%';
     const bar = h('div', { class: 'timeline' });
+    // 한 시간마다 줄기에 작은 눈금, 아래 숫자가 붙는 시각은 조금 길게
+    const labelStep = total > 12 * 60 ? 240 : 120;
+    for (let t = Math.ceil(ds / 60) * 60; t <= de; t += 60) {
+      if (t === ds || t === de) continue;
+      bar.append(h('span', { class: 'tl-hour' + (t % labelStep === 0 ? ' major' : ''), style: 'left:' + pct(t) + '%' }));
+    }
     gaps.forEach((g) => bar.append(h('span', { class: 'tl-gap' + (g.state === 'past' ? ' past' : ''), style: pos(g.start, g.end) })));
     todays.forEach((b) => bar.append(h('span', {
       class: 'tl-block' + (C.toMin(b.end) <= nowMin ? ' past' : ''), style: pos(C.toMin(b.start), C.toMin(b.end))
