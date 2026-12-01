@@ -128,6 +128,8 @@
   function ratioText(r) {
     if (!isFinite(r)) return '';
     if (r >= 0.95 && r <= 1.05) return '예상과 비슷';
+    // 예상보다 짧으면 퍼센트로 (1분/45분이 "0.0배"로 보이지 않게), 길면 배수로
+    if (r < 1) return '예상의 ' + Math.max(1, Math.round(r * 100)) + '%';
     return '예상의 ' + r.toFixed(1) + '배';
   }
   function measureText(m) {
@@ -957,7 +959,8 @@
       if (st.current > 0) bits.push('연속 ' + st.current + st.unit);
     }
     if (rec.amount && routine && routine.measure.type === 'count') bits.push('1' + routine.measure.unit + '당 ' + C.round1(rec.actualMin / rec.amount) + '분');
-    if (!routine || routine.measure.type === 'none') bits.push('예상 ' + rec.estimateMin + '분 → 실제 ' + rec.actualMin + '분 (' + ratioText(rec.actualMin / rec.estimateMin) + ')');
+    // 최소 미만으로 끝낸 기록은 예상 비교에서 빠지므로 배율을 붙이지 않는다
+    if (!routine || routine.measure.type === 'none') bits.push('예상 ' + rec.estimateMin + '분 → 실제 ' + rec.actualMin + '분' + (C.countsAsDone(rec) ? ' (' + ratioText(rec.actualMin / rec.estimateMin) + ')' : ''));
     return bits.join(' · ');
   }
 
