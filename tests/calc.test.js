@@ -758,6 +758,8 @@ test('저장소: 단계 체크 시간과 새 설정 (시계 모양, 단계 안�
   assert.equal(s({ timerShape: 'square' }), false);
   assert.equal(s({ timerShape: 'ring' }), true);
   assert.equal(s({ stageGuideSeen: 'yes' }), false);
+  assert.equal(s({ showIntro: false }), true, '인트로 끄기');
+  assert.equal(s({ showIntro: 'off' }), false);
 });
 
 test('상황 버튼 순서: 지금 시간대에 자주 누른 상황이 먼저, 같으면 전체 횟수, 그다음 원래 순서', () => {

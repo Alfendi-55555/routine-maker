@@ -448,3 +448,52 @@ body.landing { display: block; padding-bottom: 0; }
 }
 @media (max-width: 420px) { .ruti-bubble { font-size: 0.78rem; padding: 6px 9px; } .ruti-ask .ruti { width: 38px; height: 38px; } }
 @media (max-width: 359px) { .ruti-bubble .lbl { display: none; } }
+
+/* ---------- 앱 열 때 인트로 (로고 + 이름 + 루틴 정원) ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 1000; background: var(--bg); color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+  transition: opacity .3s ease;
+}
+.splash.out { opacity: 0; pointer-events: none; }
+.sp-center { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: -12vh; text-align: center; }
+.sp-logo { width: 76px; height: 76px; margin-bottom: 14px; display: block; }
+.sp-name { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.01em; }
+.sp-sub { font-size: .9rem; color: var(--muted); }
+.sp-garden { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; }
+.sp-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; display: block; }
+.sp-ground path { fill: var(--chip); stroke: var(--line); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.sp-plants {
+  position: absolute; left: 0; right: 0; bottom: 35px; display: flex; justify-content: center; align-items: flex-end;
+  gap: clamp(0px, calc(6vw - 40px), 64px); padding: 0 16px;
+}
+.sp-plant { display: block; width: min(80px, calc((100vw - 32px) / var(--n, 6))); aspect-ratio: 44 / 58; transform-origin: 50% 100%; }
+.sp-plant .pl { width: 100%; height: 100%; display: block; overflow: visible; }
+.pl-c { fill: var(--rc, var(--accent)); }
+.pl-stem { fill: none; stroke: #5e7d4f; stroke-width: 1.6; stroke-linecap: round; }
+.pl-soil { fill: var(--bark); }
+.pl-eye { fill: var(--surface); }
+@media (min-width: 1024px) {
+  .sp-logo { width: 104px; height: 104px; }
+  .sp-name { font-size: 2.75rem; }
+  .sp-sub { font-size: 1.05rem; }
+  .sp-garden { height: 210px; }
+  .sp-ground { height: 60px; }
+  .sp-plants { bottom: 46px; }
+  .sp-plant { width: 104px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .splash:not(.still) .sp-logo { animation: spLogo .42s cubic-bezier(.3, 1.4, .5, 1) both; }
+  .splash:not(.still) .sp-leaf { transform-box: view-box; transform-origin: 16px 16px; animation: spLeaf .36s cubic-bezier(.3, 1.5, .5, 1) both; }
+  .splash:not(.still) .sp-leaf.a { animation-delay: .28s; }
+  .splash:not(.still) .sp-leaf.b { animation-delay: .4s; }
+  .splash:not(.still) .sp-name { animation: spRise .4s ease-out .5s both; }
+  .splash:not(.still) .sp-sub { animation: spRise .4s ease-out .66s both; }
+  .splash:not(.still) .sp-ground { animation: spFade .35s ease-out .55s both; }
+  .splash:not(.still) .sp-plant { animation: spGrow .38s cubic-bezier(.3, 1.4, .5, 1) both; }
+}
+@keyframes spLogo { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes spLeaf { from { transform: scale(0); } to { transform: none; } }
+@keyframes spRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes spFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spGrow { from { transform: scale(0); } to { transform: none; } }

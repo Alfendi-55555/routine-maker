@@ -7,12 +7,12 @@
 <title>루틴메이커</title>
 <meta name="description" content="실제로 걸리는 시간을 재서, 고정 일정 사이 빈 시간에 지킬 수 있는 루틴을 세우는 웹앱">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=b2-14">
-<link rel="stylesheet" href="theme.css?v=b2-14">
-<script defer src="js/calc.js?v=b2-14"></script>
-<script defer src="js/store.js?v=b2-14"></script>
-<script defer src="js/sample.js?v=b2-14"></script>
-<script defer src="js/app.js?v=b2-14"></script>
+<link rel="stylesheet" href="style.css?v=b2-15">
+<link rel="stylesheet" href="theme.css?v=b2-15">
+<script defer src="js/calc.js?v=b2-15"></script>
+<script defer src="js/store.js?v=b2-15"></script>
+<script defer src="js/sample.js?v=b2-15"></script>
+<script defer src="js/app.js?v=b2-15"></script>
 </head>
 <body>
 <a class="skip" href="#main" id="skipLink">본문으로 건너뛰기 (메뉴 지나가기)</a>
@@ -434,6 +434,11 @@
               <span>꽃잎 <small>꽃잎 하나 = 예상의 1/12</small></span></label>
           </div>
           <p class="hint" id="timerShapeNote" role="status"></p>
+        </fieldset>
+        <fieldset class="choice">
+          <legend>앱 열 때 인트로</legend>
+          <label class="check"><input type="checkbox" id="sIntro"> 로고와 내 루틴 정원을 잠깐(2초 안) 보여 주기</label>
+          <p class="hint" id="introNote" role="status">화면을 누르거나 Enter·Esc로 바로 건너뛸 수 있어요.</p>
         </fieldset>
         <div class="row"><button type="button" class="btn" id="btnStageAgain">루틴 자라는 단계 안내 다시 보기</button></div>
       </section>

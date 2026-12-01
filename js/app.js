@@ -2931,6 +2931,7 @@
     const off = C.holidayOff(state.settings);
     document.querySelectorAll('input[name="sHolidayOff"]').forEach((el) => { el.checked = off.includes(el.value); });
     document.querySelectorAll('input[name="sTimerShape"]').forEach((el) => { el.checked = el.value === (state.settings.timerShape || 'ring'); });
+    $('sIntro').checked = state.settings.showIntro !== false;
   }
   function bindTimerShape() {
     document.querySelectorAll('input[name="sTimerShape"]').forEach((el) => el.addEventListener('change', () => {
@@ -2940,6 +2941,11 @@
       $('timerShapeNote').textContent = '하는 중 시계를 ' + (el.value === 'petal' ? '꽃잎' : '원형') + '으로 바꿨어요.';
       $('ring').classList.toggle('petal', el.value === 'petal');
     }));
+    $('sIntro').addEventListener('change', (ev) => {
+      state.settings = Object.assign({}, state.settings, { showIntro: ev.target.checked });
+      commit();
+      $('introNote').textContent = ev.target.checked ? '다음에 앱을 열 때부터 인트로가 나와요.' : '이제 앱을 열면 바로 오늘 화면이 나와요.';
+    });
     $('btnStageAgain').addEventListener('click', () => { closeSettings(); openStageGuide(); ui.guideReturn = $('btnSettings'); });
   }
 
@@ -3579,6 +3585,73 @@
     renderToday();
   }
 
+  /* ===== 앱 열 때 인트로: 로고 + 이름 + 이어 가는 루틴 정원 (약 1.8초, 누르면 건너뜀) ===== */
+  const LEAF_D = 'M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z';
+  function plantSvg(kind) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
+    const leaf = (x, y, a, s) => el('path', { d: LEAF_D, class: 'pl-c', transform: 'translate(' + x + ' ' + y + ') rotate(' + a + ') scale(' + s + ')' });
+    const stem = (d) => el('path', { d, class: 'pl-stem' });
+    const svg = el('svg', { viewBox: '-22 -56 44 58', 'aria-hidden': 'true', class: 'pl' });
+    if (kind === 'seed') svg.append(el('path', { d: 'M-10 0Q0 -6 10 0Z', class: 'pl-soil' }), el('ellipse', { cx: '0', cy: '-4', rx: '4.2', ry: '3', class: 'pl-c', transform: 'rotate(-20 0 -4)' }));
+    else if (kind === 'sprout') svg.append(stem('M0 0V-14'), leaf(0, -14, -150, 0.45), leaf(0, -14, -30, 0.45));
+    else if (kind === 'leaf') svg.append(stem('M0 0Q1.5 -16 0 -32'), leaf(0.6, -10, -28, 0.5), leaf(1, -19, -152, 0.5), leaf(0, -32, -72, 0.42));
+    else {
+      svg.append(stem('M0 0Q-1.5 -22 0 -44'), leaf(0, -13, -28, 0.5), leaf(-0.6, -24, -152, 0.48));
+      for (let k = 0; k < 5; k++) svg.append(el('ellipse', { cx: '0', cy: '-4.8', rx: '3.4', ry: '5', class: 'pl-c', transform: 'translate(0 -44) rotate(' + k * 72 + ')' }));
+      svg.append(el('circle', { cx: '0', cy: '-44', r: '2.6', class: 'pl-eye' }));
+    }
+    return svg;
+  }
+  function showSplash() {
+    const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // 루틴 하나 = 한 포기. 이어 온 횟수의 자라는 단계(끊기면 씨앗), 많이 자란 순으로 8포기까지
+    const plants = state.routines.map((r) => ({ r, n: C.streak(r, sitEnv()).current }))
+      .sort((a, b) => b.n - a.n).slice(0, 8);
+    // 가장 많이 자란 포기가 가운데, 나머지는 좌우로 번갈아
+    const row = [];
+    plants.forEach((p, i) => { if (i % 2) row.unshift(p); else row.push(p); });
+    const logo = h('span', { class: 'sp-logo', 'aria-hidden': 'true' });
+    logo.innerHTML = '<svg viewBox="0 0 32 32" width="100%" height="100%"><circle cx="16" cy="16" r="15" fill="#3B5A36"/>' +
+      '<g transform="rotate(60 16 16)"><path class="sp-leaf a" d="M16 16C12.6 12.4 13 7.6 16 3.8 19 7.6 19.4 12.4 16 16Z" fill="#FBF8F0"/></g>' +
+      '<g transform="rotate(-60 16 16)"><path class="sp-leaf b" d="M16 16C13.8 13.2 14 9.8 16 7.2 18 9.8 18.2 13.2 16 16Z" fill="#C9D6BD"/></g>' +
+      '<circle cx="16" cy="16" r="1.7" fill="#FBF8F0"/></svg>';
+    const ground = h('span', { class: 'sp-ground', 'aria-hidden': 'true' });
+    ground.innerHTML = '<svg viewBox="0 0 400 40" preserveAspectRatio="none" width="100%" height="100%"><path d="M0 12Q200 4 400 12V40H0Z"/></svg>';
+    const garden = h('div', { class: 'sp-garden', 'aria-hidden': 'true' }, ground,
+      h('div', { class: 'sp-plants', style: '--n:' + Math.max(row.length, 4) }, row.map((p) => {
+        const wrap = h('span', { class: 'sp-plant ' + rc(p.r) }, plantSvg(stageOf(p.n)));
+        wrap.style.animationDelay = (0.65 + plants.indexOf(p) * 0.09).toFixed(2) + 's';
+        return wrap;
+      })));
+    const box = h('div', { class: 'splash' + (reduce ? ' still' : ''), id: 'splash', 'aria-hidden': 'true' },
+      h('div', { class: 'sp-center', 'aria-hidden': 'true' }, logo,
+        h('p', { class: 'sp-name' }, '루틴메이커'),
+        h('p', { class: 'sp-sub' }, '목표는 행동으로, 시간은 거울로')),
+      garden);
+    let done = false;
+    let timer = 0;
+    const onKey = (ev) => { if (ev.key === 'Enter' || ev.key === 'Escape' || ev.key === ' ') { ev.preventDefault(); close(); } };
+    function close() {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      document.removeEventListener('keydown', onKey, true);
+      box.classList.add('out');
+      setTimeout(() => box.remove(), reduce ? 10 : 320);
+    }
+    box.addEventListener('click', close);
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(box);
+    if (reduce) timer = setTimeout(close, 600);
+    else {
+      // 화면이 그려진 뒤에야 애니메이션이 시작되므로, 마지막으로 돋는 것이 끝나고 잠깐 보여 준 뒤 닫는다 (늦어도 3초)
+      const last = garden.querySelector('.sp-plant:last-child') ? [...garden.querySelectorAll('.sp-plant')].sort((a, b) => parseFloat(b.style.animationDelay) - parseFloat(a.style.animationDelay))[0] : box.querySelector('.sp-sub');
+      last.addEventListener('animationend', () => { clearTimeout(timer); timer = setTimeout(close, 400); }, { once: true });
+      timer = setTimeout(close, 3000);
+    }
+  }
+
   function init() {
     bindTabs();
     // 본문으로 건너뛰기: 주소의 #탭 표시를 바꾸지 않고, 지금 탭의 첫 제목으로 초점을 옮긴다
@@ -3634,6 +3707,7 @@
     ui.routine = routineFromHash(start);
     switchTab(ui.routine ? 'routines' : start === 'week' ? 'calendar' : TABS.includes(start) ? start : 'today');
     if (start === 'sample') setTimeout(openSettings, 0); // 앱 소개의 '예시 데이터로 둘러보기'
+    if (res.ok && state.settings.showIntro !== false && start !== 'sample') showSplash();
     renderAll();
     renderHolidayInfo();
     loadHolidays();

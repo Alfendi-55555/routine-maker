@@ -40,6 +40,8 @@
     // 하는 중 시계 모양 (없으면 원형), 루틴 단계 안내를 봤는지 (없어도 됨)
     if (s.timerShape != null && s.timerShape !== 'ring' && s.timerShape !== 'petal') return false;
     if (s.stageGuideSeen != null && typeof s.stageGuideSeen !== 'boolean') return false;
+    // 앱 열 때 인트로 (없으면 켜짐)
+    if (s.showIntro != null && typeof s.showIntro !== 'boolean') return false;
     return Number.isInteger(s.bufferMin) && s.bufferMin >= 0 && s.bufferMin <= 30;
   }
   function validBlock(b) {
