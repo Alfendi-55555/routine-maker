@@ -130,7 +130,7 @@
 @media (min-width: 1024px) {
   .topbar {
     background-color: var(--side); color: #f2ede1; border-right: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 190'%3E%3Cg opacity='.16' fill='%23C9D6BD'%3E%3Cpath d='M150 186C120 140 92 96 46 12' fill='none' stroke='%23C9D6BD' stroke-width='2' stroke-linecap='round'/%3E%3Cpath transform='translate(136.3 163.6) rotate(-79) scale(1.07)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(123.5 142.3) rotate(5) scale(.99)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(111.1 120.8) rotate(-79) scale(.91)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(98.7 98.9) rotate(4) scale(.84)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(85.8 76.2) rotate(-81) scale(.77)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(72 52.5) rotate(1) scale(.70)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(59.5 33.3) rotate(-85) scale(.64)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3Cpath transform='translate(46 12) rotate(-118) scale(.58)' d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 190'%3E%3Cg opacity='.16'%3E%3Cpath d='M150 186C120 140 92 96 46 12' fill='none' stroke='%23C9D6BD' stroke-width='2' stroke-linecap='round'/%3E%3Cg transform='translate(137.5 166.7) rotate(-80.8) scale(1.08)'%3E%3Cpath d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z' fill='%23C9D6BD'/%3E%3Cpath d='M1 0H19' stroke='%232C4229' stroke-width='0.84' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(125.7 148.4) rotate(-164.3) scale(1.01)'%3E%3Cpath d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z' fill='%23C9D6BD'/%3E%3Cpath d='M1 0H19' stroke='%232C4229' stroke-width='0.89' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(113.7 129.1) rotate(-79.7) scale(0.94)'%3E%3Cpath d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z' fill='%23C9D6BD'/%3E%3Cpath d='M1 0H19' stroke='%232C4229' stroke-width='0.95' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(101.0 108.3) rotate(-163.0) scale(0.88)'%3E%3Cpath d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z' fill='%23C9D6BD'/%3E%3Cpath d='M1 0H19' stroke='%232C4229' stroke-width='1.03' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(87.5 85.5) rotate(-78.3) scale(0.81)'%3E%3Cpath d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z' fill='%23C9D6BD'/%3E%3Cpath d='M1 0H19' stroke='%232C4229' stroke-width='1.11' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(72.8 60.0) rotate(-161.7) scale(0.74)'%3E%3Cpath d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z' fill='%23C9D6BD'/%3E%3Cpath d='M1 0H19' stroke='%232C4229' stroke-width='1.21' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(59.3 36.0) rotate(-77.1) scale(0.68)'%3E%3Cpath d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z' fill='%23C9D6BD'/%3E%3Cpath d='M1 0H19' stroke='%232C4229' stroke-width='1.32' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(46.0 12.0) rotate(-118.7) scale(0.57)'%3E%3Cpath d='M0 0C5 -6.5 15 -8.5 24 -1.5C24.8 -0.9 24.8 0.9 24 1.5C15 8.5 5 6.5 0 0Z' fill='%23C9D6BD'/%3E%3Cpath d='M1 0H19' stroke='%232C4229' stroke-width='1.57' stroke-linecap='round'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: -40px calc(100% + 30px); background-size: 220px 260px;
   }
   .brand { color: #f2ede1; }
@@ -418,3 +418,33 @@ body.landing { display: block; padding-bottom: 0; }
 /* 오늘의 시간: 줄기 위 한 시간 눈금 (숫자가 붙는 시각은 길게). 고정 일정 칸 아래에 깔림 */
 .tl-hour { position: absolute; top: 50%; width: 1.5px; height: 8px; margin: -4px 0 0 -0.75px; border-radius: 1px; background: var(--muted); opacity: 0.45; }
 .tl-hour.major { height: 14px; margin-top: -7px; opacity: 0.7; }
+
+/* ---------- 오늘: 루티의 제안 (말풍선 + 루티 얼굴, 하나의 버튼) ---------- */
+.today-head .ruti-ask { margin-top: 0.75rem; } /* 날짜 한 줄 아래, "오늘 남은 빈 시간" 줄 높이 */
+.ruti-ask {
+  flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 4px; margin: 0;
+  border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer;
+}
+.ruti-bubble {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line);
+  font-size: 0.85rem; font-weight: 700; white-space: nowrap;
+}
+.ruti-bubble::after { /* 루티 쪽 꼬리 */
+  content: ""; position: absolute; right: -6px; top: 50%; width: 10px; height: 10px; margin-top: -5px;
+  background: var(--surface); border-right: 1px solid var(--line); border-top: 1px solid var(--line); transform: rotate(45deg);
+}
+.ruti-bubble .num { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: var(--surface); font-size: 0.75rem; display: inline-grid; place-items: center; }
+.ruti-ask:hover .ruti-bubble { border-color: var(--accent); }
+.ruti-ask:hover .ruti-bubble::after { border-color: var(--accent); }
+.ruti-ask:hover .ruti { transform: translateY(-2px); }
+.ruti-ask .ruti { transition: transform .15s; }
+.ruti-ask:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 1023px) { /* 좁은 화면: 큰 숫자가 꺾이지 않게 버튼을 제목 줄 오른쪽에 띄움 */
+  .today-head { position: relative; }
+  .today-head .day-head { flex: 1; min-width: 0; }
+  .today-head .ruti-ask { position: absolute; right: -4px; top: 0; margin-top: 0.45rem; }
+  .today-head:has(.ruti-ask) .day-date { padding-right: 172px; }
+}
+@media (max-width: 420px) { .ruti-bubble { font-size: 0.78rem; padding: 6px 9px; } .ruti-ask .ruti { width: 38px; height: 38px; } }
+@media (max-width: 359px) { .ruti-bubble .lbl { display: none; } }

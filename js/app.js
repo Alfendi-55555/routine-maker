@@ -1126,7 +1126,7 @@
     mainCol.push(todayRoutines(infos, shownId));
     nodes.push(h('div', { class: 'cols today-cols' },
       h('div', { class: 'col-main' }, mainCol),
-      h('aside', { class: 'col-side', 'aria-label': '이번 주와 제안' }, weekSummary(), todaySuggestion())));
+      h('aside', { class: 'col-side', 'aria-label': '이번 주' }, weekSummary())));
     box.replaceChildren(...nodes);
     renderSideSit();
     updateTaskHint();
@@ -1146,15 +1146,6 @@
           h('span', { class: 'ws-main' }, h('button', { type: 'button', class: 'name-link', onclick: () => openRoutine(r.id) }, r.name), weekStrip(r)),
           h('span', { class: 'sub' }, txt));
       })));
-  }
-  /* 데스크톱 오늘 오른쪽: 루티의 제안 */
-  function todaySuggestion() {
-    const n = actionable(activeSuggestions()).length;
-    if (!n) return null;
-    return h('section', { class: 'ruti-card', 'aria-labelledby': 'todaySugH' },
-      rutiFace(36),
-      h('div', { class: 'ruti-main' }, h('h3', { id: 'todaySugH' }, '루티의 제안 ' + n + '개')),
-      h('button', { type: 'button', class: 'btn small primary', onclick: (ev) => openSuggestions(ev.currentTarget) }, '보기'));
   }
   /* 데스크톱 왼쪽 메뉴의 상황 버튼 (오늘 탭과 같은 동작) */
   function renderSideSit() {
@@ -3275,8 +3266,9 @@
   function reviewBanner() {
     const n = actionable(activeSuggestions()).length;
     if (!n) return null;
-    return h('button', { type: 'button', class: 'chip-btn', onclick: (ev) => openSuggestions(ev.currentTarget), 'aria-label': '루티의 제안 ' + n + '개 보기' },
-      '제안 ' + n + '개');
+    return h('button', { type: 'button', class: 'ruti-ask', onclick: (ev) => openSuggestions(ev.currentTarget), 'aria-label': '루티의 제안 ' + n + '개 보기' },
+      h('span', { class: 'ruti-bubble', 'aria-hidden': 'true' }, h('span', { class: 'lbl' }, '루티의 제안'), h('b', { class: 'num' }, String(n))),
+      rutiFace(44));
   }
 
   /* 돌아보기 맨 위: 펼치지 않고 "루티가 제안 N개를 가져왔어요"만 */
