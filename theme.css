@@ -497,3 +497,22 @@ body.landing { display: block; padding-bottom: 0; }
 @keyframes spRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes spFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes spGrow { from { transform: scale(0); } to { transform: none; } }
+
+/* ---------- 루틴 목록: 종류 필터 칩 + (많을 때) 검색창 ---------- */
+.rt-tools { display: grid; gap: 8px; margin: 2px 0 8px; }
+.rt-search input { width: 100%; min-height: 44px; padding: 0 16px; border: 1px solid var(--field); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; }
+.rt-search input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.rt-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+.rt-chips button { flex: none; min-height: 36px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.rt-chips button:disabled { opacity: .45; cursor: default; }
+.rt-n { font-size: .78rem; opacity: .75; }
+.rt-note:empty { display: none; }
+.rt-note { margin: -2px 0 6px; }
+.rt-empty { display: grid; justify-items: start; gap: 8px; padding: 16px; border: 1px dashed var(--line); border-radius: 18px; color: var(--muted); }
+.rt-empty[hidden] { display: none; }
+.rcards > li[hidden] { display: none; }
+
+/* ---------- 캘린더 주 보기: 촘촘히/넓게, 짧은 칸 이름 ---------- */
+.ev .ev-name.tight { font-size: 0.56rem; line-height: 11px; -webkit-line-clamp: 1; line-clamp: 1; word-break: keep-all; white-space: nowrap; text-overflow: ellipsis; display: block; }
+.cal-zoom[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.cal-head .cal-zoom { display: inline-flex; align-items: center; gap: 6px; }

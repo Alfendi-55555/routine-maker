@@ -15,6 +15,8 @@
 
   let state = S.empty();
   const ui = {
+    rtKind: 'all', // 루틴 목록 종류 필터 (all · time · situation · anytime)
+    rtQuery: '', // 루틴 목록 검색어
     tab: 'today',
     panel: null,          // 루틴 항목 안의 작은 입력칸 { routineId, mode: 'start'|'manual' }
     editBlock: null,
@@ -117,7 +119,6 @@
     return has ? withB : without;
   }
   /* 연속 N일이 / N번이 / N주가 */
-  function iga(unit) { return unit === '주' ? '가' : '이'; }
   function streakText(st) { return st.current > 0 ? '연속 ' + st.current + st.unit : ''; }
   function sitWeekText(occ, hit) { return occ ? '이번 주 상황 ' + occ + '번 중 ' + hit + '번' : '이번 주는 아직 상황이 없어요'; }
   function dateText(iso) {
@@ -367,7 +368,9 @@
     let ds = C.toMin(s.dayStart), de = C.dayEndMin(s);
     state.blocks.forEach((b) => { ds = Math.min(ds, C.toMin(b.start)); de = Math.max(de, C.toMin(b.end)); });
     ds = Math.floor(ds / 60) * 60; de = Math.ceil(de / 60) * 60;
-    const PX = 34;
+    // 한 시간 높이: 기본은 촘촘히(하루가 한눈에), '넓게 보기'면 30분 루틴에도 이름이 넉넉히 들어가게
+    const roomy = !!state.settings.calRoomy;
+    const PX = roomy ? (isWide() ? 60 : 52) : 34;
     const y = (m) => (Math.min(Math.max(m, ds), de) - ds) / 60 * PX;
     const H = (de - ds) / 60 * PX;
 
@@ -380,6 +383,16 @@
         h('h3', { id: 'calTitle', 'aria-live': 'polite' }, title),
         h('button', { type: 'button', class: 'icon-btn', onclick: () => move(1), 'aria-label': '다음 주' }, svgIcon(ICON_NEXT))),
       h('button', { type: 'button', class: 'btn small', onclick: () => { ui.calWeek = null; ui.calSel = null; renderCalendar(); } }, '오늘'),
+      h('button', {
+        type: 'button', class: 'btn small cal-zoom', id: 'calZoom', 'aria-pressed': String(roomy),
+        title: roomy ? '촘촘히 보기로 돌아가기' : '칸을 세로로 넓게 보기',
+        onclick: () => {
+          state.settings = Object.assign({}, state.settings, { calRoomy: !roomy });
+          commit();
+          renderCalendar();
+          const b = $('calZoom'); if (b) b.focus();
+        }
+      }, svgIcon(roomy ? 'M12 9V3M9 6l3 3 3-3M12 15v6M9 18l3-3 3 3M4 12h16' : 'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4', 15), '넓게 보기'),
       h('button', { type: 'button', class: 'btn small edit-blocks', onclick: () => openBlocks(), 'aria-haspopup': 'dialog' }, svgIcon('M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z', 15), '고정 일정 편집'));
 
     const heads = [], lanes = [], cols = [];
@@ -404,7 +417,7 @@
           type: 'button', tabindex: '-1', class: 'ev fixed ' + kindClass(b.kind), style: 'top:' + top + 'px;height:' + Math.max(6, hh - 1) + 'px',
           title: b.name + ' ' + b.start + '–' + b.end, 'aria-label': C.DAY_NAMES[d.getDay()] + '요일 ' + b.name + ' ' + b.start + '–' + b.end + ', 고정 일정 고치기',
           onclick: () => editBlock(b.id)
-        }, hh >= 20 ? evLabel(b.name, hh) : null));
+        }, hh >= 14 ? evLabel(b.name, hh) : null));
       });
       // 한 기록
       (byDay[k] || []).forEach((r) => {
@@ -418,7 +431,7 @@
           style: 'top:' + top + 'px;height:' + Math.max(7, hh - 1) + 'px', title: label,
           'aria-label': routine ? label + ', 루틴 자세히 보기' : null,
           onclick: routine ? () => openRoutine(routine.id) : null
-        }, hh >= 20 ? evLabel(r.name, hh) : null));
+        }, hh >= 14 ? evLabel(r.name, hh) : null));
       });
       // 할 차례 (오늘과 그 뒤)
       let allDay = [];
@@ -432,7 +445,7 @@
             type: 'button', tabindex: '-1', class: 'ev plan ' + rc(x.r), style: 'top:' + top + 'px;height:' + Math.max(7, hh - 1) + 'px',
             title: C.fmtHM(x.start) + ' ' + x.r.name + ' 할 차례', 'aria-label': C.DAY_NAMES[d.getDay()] + '요일 ' + C.fmtHM(x.start) + ' ' + x.r.name + ' 할 차례, 루틴 자세히 보기',
             onclick: () => openRoutine(x.r.id)
-          }, hh >= 20 ? evLabel(x.r.name, hh) : null));
+          }, hh >= 14 ? evLabel(x.r.name, hh) : null));
         });
       }
       if (allDay.length) anyAllDay = true;
@@ -444,7 +457,7 @@
       cols.push(h('div', { class: 'wk-col' + (k === todayKey ? ' today' : ''), style: 'height:' + H + 'px;background-size:100% ' + PX + 'px' }, items));
     });
     const hours = [];
-    for (let m = ds + 60; m < de; m += 120) hours.push(h('span', { style: 'top:' + (y(m) - 7) + 'px' }, String(Math.floor(m / 60) % 24)));
+    for (let m = ds + 60; m < de; m += roomy ? 60 : 120) hours.push(h('span', { style: 'top:' + (y(m) - 7) + 'px' }, String(Math.floor(m / 60) % 24)));
 
     const grid = h('section', { class: 'card wk', 'aria-labelledby': 'calTitle' }, head,
       h('div', { class: 'wk-grid' },
@@ -577,8 +590,9 @@
   }
 
   function bindHolidayForm() {
-    $('holidayForm').addEventListener('submit', (ev) => {
-      ev.preventDefault();
+    // 체크하는 즉시 저장 (저장 버튼 없음)
+    $('holidayForm').addEventListener('submit', (ev) => ev.preventDefault());
+    $('holidayForm').addEventListener('change', () => {
       const off = [...document.querySelectorAll('input[name="sHolidayOff"]:checked')].map((el) => el.value);
       state.settings = Object.assign({}, state.settings, { holidayOff: off });
       if (commit()) showStatus('info', '공휴일 설정을 저장했어요.', off.length ? '공휴일에는 ' + off.join('·') + ' 일정을 빼고 계산해요.' : '공휴일에도 모든 고정 일정을 그대로 계산해요.');
@@ -1293,8 +1307,7 @@
           h('button', { type: 'button', class: 'now-name name-link', onclick: () => openRoutine(r.id), 'aria-label': q(r.name) + ' 자세히 보기' }, r.name),
           h('span', { class: 'sr-only' }, '기본 ' + r.baseMin + '분 · 최소 ' + r.minMin + '분' + (pick.since != null ? ' · ' + sinceText(pick) : '') + (pick.streak.current ? ' · ' + streakText(pick.streak) : '')),
           h('span', { class: 'rtags', 'aria-hidden': 'true' }, kindTag(r, pick.since != null ? sinceText(pick) : anchorShort(r, pick.anchor)),
-            rtag(ICON_TIMER, r.baseMin + '분 · 최소 ' + r.minMin + '분'), streakPill(r, pick.streak)),
-          pick.missed ? h('span', { class: 'now-meta' }, '하면 ' + streakText(pick.streak) + iga(pick.streak.unit) + ' 이어져요') : null),
+            rtag(ICON_TIMER, r.baseMin + '분 · 최소 ' + r.minMin + '분'), streakPill(r, pick.streak))),
         h('button', { type: 'button', class: 'btn primary start-btn', onclick: () => onStartRoutine(r) }, '시작')),
       h('div', { class: 'now-foot' },
         h('span', { class: 'fit-chip ' + pick.nowFit }, FIT_LONG[pick.nowFit]),
@@ -1436,7 +1449,8 @@
   function todayItem(info) {
     const r = info.r;
     const notes = [];
-    if (info.missed) notes.push((C.scheduleOf(r) === 'weekly' ? '이번 주에 채우면 ' : '오늘 하면 ') + streakText(info.streak) + iga(info.streak.unit) + ' 이어져요 · 최소 ' + r.minMin + '분만 해도 돼요');
+    // 연속은 카드의 배지로 보이므로, 놓치기 직전에는 최소 시간만 짚어 준다
+    if (info.missed) notes.push('최소 ' + r.minMin + '분만 해도 완료예요');
     if (info.tight) notes.push('이번 주 ' + info.tight.left + '번 남았는데 ' + info.tight.daysLeft + '일 남았어요');
     if (info.since != null) notes.push(sinceText(info));
     const reason = info.pick ? fitReason(info, info.pick.avail) : '';
@@ -1551,7 +1565,7 @@
     state.active.appMin = C.predict(estimateMin, routineCal(r));
     ui.panel = null;
     resetSteps('panel');
-    if (commit()) showStatus('info', q(r.name) + ' 시작했어요.', (minFor(r) ? '최소 ' + minFor(r) + '분을 넘기면 한 번으로 세요. ' : '') + '새로고침하거나 탭을 닫아도 시작 시각부터 이어서 계산해요.');
+    if (commit()) showStatus('info', q(r.name) + ' 시작했어요.', (minFor(r) ? '최소 ' + minFor(r) + '분을 넘기면 완료예요. ' : '') + '새로고침하거나 탭을 닫아도 시작 시각부터 이어서 계산해요.');
     renderAll();
     $('activeTitle').focus();
   }
@@ -2060,7 +2074,7 @@
   /* 주 보기 칸 속 이름: 칸이 좁으면 줄을 바꾸고, 칸 높이에 들어가는 줄 수까지만 보여 준다 (넘치면 …) */
   function evLabel(name, hh) {
     const lines = Math.max(1, Math.floor((hh - 3) / 13));
-    return h('span', { 'aria-hidden': 'true', class: 'ev-name', style: '--lines:' + lines }, name);
+    return h('span', { 'aria-hidden': 'true', class: 'ev-name' + (hh < 20 ? ' tight' : ''), style: '--lines:' + lines }, name);
   }
 
   function weekStrip(r, week) {
@@ -2149,9 +2163,8 @@
         h('aside', { class: 'rt-list', 'aria-label': '내 루틴' },
           h('div', { class: 'section-head' }, h('h2', { class: 'with-help' }, '내 루틴 ' + state.routines.length + '개', stageHelpBtn())),
           stageBanner(),
-          h('ul', { class: 'rcards', role: 'list' }, state.routines.map((r) => h('li', null,
-            h('button', { type: 'button', class: 'rcard ' + rc(r) + (r.id === sel.id ? ' on' : ''), id: 'rc-' + r.id, 'aria-current': r.id === sel.id ? 'true' : null, onclick: () => openRoutine(r.id) },
-              rcardBody(r))))),
+          routineList((r) => h('button', { type: 'button', class: 'rcard ' + rc(r) + (r.id === sel.id ? ' on' : ''), id: 'rc-' + r.id, 'aria-current': r.id === sel.id ? 'true' : null, onclick: () => openRoutine(r.id) },
+            rcardBody(r))),
           h('button', { type: 'button', class: 'new-btn', id: 'btnNewRoutine', onclick: openNewRoutine }, '+ 새 루틴 만들기')),
         h('section', { class: 'rt-detail', 'aria-labelledby': 'rdTitle' }, routineDetail(sel))));
       return;
@@ -2166,10 +2179,75 @@
       nodes.push(h('div', { class: 'section-head' }, h('h3', { class: 'with-help' }, '내 루틴 ' + state.routines.length + '개', stageHelpBtn())));
       const banner = stageBanner();
       if (banner) nodes.push(banner);
-      nodes.push(h('ul', { class: 'rcards', role: 'list' }, state.routines.map((r) => h('li', null,
-        h('button', { type: 'button', class: 'rcard ' + rc(r), id: 'rc-' + r.id, onclick: () => openRoutine(r.id) }, rcardBody(r))))));
+      nodes.push(...routineList((r) => h('button', { type: 'button', class: 'rcard ' + rc(r), id: 'rc-' + r.id, onclick: () => openRoutine(r.id) }, rcardBody(r))));
     }
     box.replaceChildren(...nodes);
+  }
+
+  /* 루틴 목록: 종류 필터 칩(루틴 3개 이상) + 검색창(루틴이 많아 스크롤이 길어질 때, 8개 이상)
+     다시 그리지 않고 항목을 숨겼다 보였다 해서 입력 중 초점이 그대로 남는다 */
+  const RT_SEARCH_MIN = 8;
+  const RT_FILTER_MIN = 3;
+  const RT_KINDS = [['all', '전체'], ['time', '시각'], ['situation', '상황'], ['anytime', '아무 때나']];
+  function routineList(cardOf) {
+    const all = state.routines;
+    const withSearch = all.length >= RT_SEARCH_MIN;
+    const withChips = all.length >= RT_FILTER_MIN;
+    if (!withSearch) ui.rtQuery = '';
+    if (!withChips) ui.rtKind = 'all';
+    const count = (k) => k === 'all' ? all.length : all.filter((r) => C.routineKind(r) === k).length;
+    const items = all.map((r) => {
+      const li = h('li', null, cardOf(r));
+      li.dataset.kind = C.routineKind(r);
+      li.dataset.text = (r.name + ' ' + anchorPhrase(r)).toLowerCase();
+      return li;
+    });
+    const list = h('ul', { class: 'rcards', role: 'list' }, items);
+    const note = h('p', { class: 'sub rt-note', role: 'status' });
+    const empty = h('div', { class: 'rt-empty', hidden: true });
+    const apply = () => {
+      const qy = ui.rtQuery.trim().toLowerCase();
+      let shown = 0;
+      items.forEach((li) => {
+        const ok = (ui.rtKind === 'all' || li.dataset.kind === ui.rtKind) && (!qy || li.dataset.text.includes(qy));
+        li.hidden = !ok;
+        if (ok) shown++;
+      });
+      const filtered = ui.rtKind !== 'all' || qy;
+      note.textContent = filtered && shown ? shown + '개 보여요' : '';
+      empty.hidden = !!shown;
+      if (!shown) {
+        const what = [ui.rtKind !== 'all' ? RT_KINDS.find((k) => k[0] === ui.rtKind)[1] + ' 루틴' : '', qy ? '‘' + ui.rtQuery.trim() + '’' : ''].filter(Boolean).join(' · ');
+        empty.replaceChildren(h('p', null, what + '에 맞는 루틴이 없어요.'),
+          h('button', { type: 'button', class: 'btn small', onclick: () => { ui.rtKind = 'all'; ui.rtQuery = ''; if (input) input.value = ''; chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === 'all'))); apply(); (input || chips[0]).focus(); } }, '조건 지우기'));
+      }
+    };
+    let input = null;
+    let chips = [];
+    const bar = [];
+    if (withSearch) {
+      input = h('input', { type: 'search', id: 'rtSearch', placeholder: '이름이나 시작 신호로 찾기', autocomplete: 'off', value: ui.rtQuery });
+      input.value = ui.rtQuery;
+      input.addEventListener('input', () => { ui.rtQuery = input.value; apply(); });
+      bar.push(h('div', { class: 'rt-search' }, h('label', { for: 'rtSearch', class: 'sr-only' }, '루틴 찾기'), input));
+    }
+    if (withChips) {
+      chips = RT_KINDS.map(([k, label]) => {
+        const n = count(k);
+        const b = h('button', { type: 'button', 'aria-pressed': String(ui.rtKind === k), disabled: k !== 'all' && !n },
+          label, h('span', { class: 'num rt-n' }, String(n)));
+        b.dataset.kind = k;
+        b.addEventListener('click', () => {
+          ui.rtKind = k;
+          chips.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          apply();
+        });
+        return b;
+      });
+      bar.push(h('div', { class: 'chips rt-chips', role: 'group', 'aria-label': '루틴 종류로 거르기' }, chips));
+    }
+    apply();
+    return bar.length ? [h('div', { class: 'rt-tools' }, bar), note, list, empty] : [list];
   }
 
   // ---------- 루틴 상세: 루틴 하나에 관한 모든 것 ----------
@@ -2253,7 +2331,7 @@
           info.cal ? h('span', { class: 'sub' }, ' (기록 기준 보통 ' + info.predBase + '분' + (C.lastChange(r) ? ', 바꾼 뒤 기록으로' : '') + ')')
             : C.lastChange(r) ? h('span', { class: 'sub' }, ' (바꾼 뒤 기록이 3개 쌓이면 다시 보정해요)') : null),
         h('dt', null, '분량'), h('dd', null, measureText(r.measure)),
-        h('dt', null, '한 번으로 셈'), h('dd', null, r.measure.type === 'fixed' ? '정한 분량을 끝내면' : '최소 ' + r.minMin + '분을 넘기면'),
+        h('dt', null, '완료 기준'), h('dd', null, r.measure.type === 'fixed' ? '정한 분량 끝내기' : '최소 ' + r.minMin + '분 넘기기'),
         r.anchor && r.anchor.type === 'block' && findBlock(r.anchor.blockId) ? [h('dt', null, '신호 요일'), h('dd', null, daysText(findBlock(r.anchor.blockId).days))] : null)));
 
     // 4. 기록 달력
@@ -2949,7 +3027,6 @@
       commit();
       $('introNote').textContent = ev.target.checked ? '다음에 앱을 열 때부터 인트로가 나와요.' : '이제 앱을 열면 바로 오늘 화면이 나와요.';
     });
-    $('btnStageAgain').addEventListener('click', () => { closeSettings(); openStageGuide(); ui.guideReturn = $('btnSettings'); });
   }
 
   function bindSettingsForm() {
@@ -3668,7 +3745,7 @@
     });
     $('sideNewRoutine').addEventListener('click', openNewRoutine);
     $('sideOther').addEventListener('click', openOtherDialog);
-    const onWide = () => { renderRoutines(); renderToday(); renderBlocksDialog(); };
+    const onWide = () => { renderRoutines(); renderToday(); renderBlocksDialog(); if (ui.tab === 'calendar') renderCalendar(); };
     if (WIDE.addEventListener) WIDE.addEventListener('change', onWide);
     bindActive();
     bindTaskForm();

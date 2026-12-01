@@ -42,6 +42,8 @@
     if (s.stageGuideSeen != null && typeof s.stageGuideSeen !== 'boolean') return false;
     // 앱 열 때 인트로 (없으면 켜짐)
     if (s.showIntro != null && typeof s.showIntro !== 'boolean') return false;
+    // 캘린더 주 보기를 넓게 볼지 (없으면 촘촘히)
+    if (s.calRoomy != null && typeof s.calRoomy !== 'boolean') return false;
     return Number.isInteger(s.bufferMin) && s.bufferMin >= 0 && s.bufferMin <= 30;
   }
   function validBlock(b) {

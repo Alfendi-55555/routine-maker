@@ -7,12 +7,12 @@
 <title>루틴메이커</title>
 <meta name="description" content="실제로 걸리는 시간을 재서, 고정 일정 사이 빈 시간에 지킬 수 있는 루틴을 세우는 웹앱">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=b2-16">
-<link rel="stylesheet" href="theme.css?v=b2-16">
-<script defer src="js/calc.js?v=b2-16"></script>
-<script defer src="js/store.js?v=b2-16"></script>
-<script defer src="js/sample.js?v=b2-16"></script>
-<script defer src="js/app.js?v=b2-16"></script>
+<link rel="stylesheet" href="style.css?v=b2-22">
+<link rel="stylesheet" href="theme.css?v=b2-22">
+<script defer src="js/calc.js?v=b2-22"></script>
+<script defer src="js/store.js?v=b2-22"></script>
+<script defer src="js/sample.js?v=b2-22"></script>
+<script defer src="js/app.js?v=b2-22"></script>
 </head>
 <body>
 <a class="skip" href="#main" id="skipLink">본문으로 건너뛰기 (메뉴 지나가기)</a>
@@ -326,7 +326,7 @@
               <div class="field">
                 <label for="rMin">최소 시간 (분)</label>
                 <input id="rMin" inputmode="numeric" autocomplete="off" placeholder="10" aria-describedby="rMinHint rMinErr">
-                <p class="hint" id="rMinHint">이만큼은 해야 한 번으로 세요. 바쁜 날엔 여기까지만 해도 돼요. 늘 같은 분량인 루틴은 분량을 끝내면 세요.</p>
+                <p class="hint" id="rMinHint">이만큼 하면 완료예요. 바쁜 날엔 여기까지만 해도 돼요. 늘 같은 분량인 루틴은 분량을 끝내면 완료예요.</p>
                 <p class="err" id="rMinErr"></p>
               </div>
             </div>
@@ -440,7 +440,6 @@
           <label class="check"><input type="checkbox" id="sIntro"> 로고와 내 루틴 정원을 잠깐(2초 안) 보여 주기</label>
           <p class="hint" id="introNote" role="status">화면을 누르거나 Enter·Esc로 바로 건너뛸 수 있어요.</p>
         </fieldset>
-        <div class="row"><button type="button" class="btn" id="btnStageAgain">루틴 자라는 단계 안내 다시 보기</button></div>
       </section>
       <section class="set-sec" aria-labelledby="holidayH">
         <h2 id="holidayH">공휴일 설정</h2>
@@ -453,10 +452,9 @@
               <label class="check"><input type="checkbox" name="sHolidayOff" value="알바"> 알바</label>
               <label class="check"><input type="checkbox" name="sHolidayOff" value="기타"> 기타</label>
             </div>
-            <p class="hint">고른 종류는 공휴일에 빼고 빈 시간을 계산해요.</p>
+            <p class="hint">고른 종류는 공휴일에 빼고 빈 시간을 계산해요. 체크하면 바로 저장돼요.</p>
           </fieldset>
           <p class="hint" id="holidayInfo"></p>
-          <div class="row"><button type="submit" class="btn">저장</button></div>
         </form>
       </section>
       <section class="set-sec" aria-labelledby="dataH">
