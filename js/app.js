@@ -12,6 +12,10 @@
   const KIND_ORDER = ['수업', '통학', '알바', '기타'];
   const KIND_CLASS = { 수업: 'k-class', 통학: 'k-commute', 알바: 'k-work', 기타: 'k-etc' };
   const kindClass = (kind) => KIND_CLASS[kind] || 'k-etc';
+  /* 고정 일정 종류: 정해진 4가지(공휴일 설정·칸 색과 묶여 있음)를 칩 모양 라디오로 */
+  const BLOCK_KINDS = ['수업', '통학', '알바', '기타'];
+  function blockKind() { const el = document.querySelector('input[name="bKind"]:checked'); return el ? el.value : '기타'; }
+  function setBlockKind(k) { const v = BLOCK_KINDS.includes(k) ? k : '기타'; document.querySelectorAll('input[name="bKind"]').forEach((el) => { el.checked = el.value === v; }); }
 
   let state = S.empty();
   const ui = {
@@ -513,7 +517,7 @@
     if (b) {
       ui.editBlock = b.id;
       $('bName').value = b.name;
-      $('bKind').value = b.kind;
+      setBlockKind(b.kind);
       document.querySelectorAll('input[name="bDay"]').forEach((el) => { el.checked = b.days.includes(Number(el.value)); });
       $('bStart').value = b.start;
       $('bEnd').value = b.end;
@@ -730,11 +734,38 @@
     $('sampleBox').hidden = !!hasAnyData();
   }
 
+  /* 카테고리: 브라우저 자동완성 목록은 칸에 글자가 차 있으면 거의 안 보이므로,
+     입력칸 아래에 누를 수 있는 칩으로도 보여 준다 (자주 쓴 것 먼저, 기본 목록은 그 뒤) */
+  function categoryNames() {
+    const n = new Map();
+    state.routines.forEach((r) => n.set(r.category, (n.get(r.category) || 0) + 1));
+    state.records.forEach((r) => n.set(r.category, (n.get(r.category) || 0) + 1));
+    const used = [...n.keys()].filter(Boolean).sort((a, b) => n.get(b) - n.get(a));
+    return [...new Set([...used, ...BASE_CATEGORIES])];
+  }
   function renderCategories() {
-    const set = new Set(BASE_CATEGORIES);
-    state.routines.forEach((r) => set.add(r.category));
-    state.records.forEach((r) => set.add(r.category));
-    $('categoryList').replaceChildren(...[...set].map((c) => h('option', { value: c })));
+    const names = categoryNames();
+    $('categoryList').replaceChildren(...names.map((c) => h('option', { value: c })));
+    [['tCatChips', 'tCategory'], ['rCatChips', 'rCategory']].forEach(([boxId, inputId]) => {
+      const box = $(boxId), input = $(inputId);
+      if (!box || !input) return;
+      box.replaceChildren(...names.map((c) => {
+        const b = h('button', { type: 'button', 'aria-pressed': 'false' }, c);
+        b.dataset.cat = c;
+        b.addEventListener('click', () => {
+          input.value = c;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        return b;
+      }));
+      syncCatChips(inputId);
+    });
+  }
+  function syncCatChips(inputId) {
+    const box = $(inputId === 'tCategory' ? 'tCatChips' : 'rCatChips');
+    if (!box) return;
+    const v = $(inputId).value.trim();
+    box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === v)));
   }
 
   // ========== 하는 중 ==========
@@ -1963,6 +1994,7 @@
     };
     $('tManual').addEventListener('change', toggle);
     ['tCategory', 'tEstimate'].forEach((id) => $(id).addEventListener('input', updateTaskHint));
+    $('tCategory').addEventListener('input', () => syncCatChips('tCategory'));
     // 카테고리를 바꾸면 "지난 단계" 제안도 그 카테고리 기준으로 다시
     $('tCategory').addEventListener('input', () => { if (!stepsOf('task').rows.length) renderStepsBox('tSteps', 'task', taskStepsOpts()); });
     renderStepsBox('tSteps', 'task', taskStepsOpts());
@@ -2605,6 +2637,7 @@
     clearErrs(form);
     $('rName').value = '';
     $('rCategory').value = '공부';
+    syncCatChips('rCategory');
     $('rPerWeek').value = '3';
     setRadio('rFreq', 'days');
     setRoutineDays([0, 1, 2, 3, 4, 5, 6]);
@@ -2644,6 +2677,7 @@
     syncAnchorRoutines();
     $('rName').value = r.name;
     $('rCategory').value = r.category;
+    syncCatChips('rCategory');
     $('rPerWeek').value = String(r.perWeek && r.perWeek < 7 ? r.perWeek : 3);
     if (C.scheduleOf(r) === 'weekly') setRadio('rFreq', 'weekly');
     else { setRadio('rFreq', 'days'); setRoutineDays(r.days || [0, 1, 2, 3, 4, 5, 6]); }
@@ -2813,6 +2847,7 @@
       closeEditDialog();
       deleteRoutine(id);
     });
+    $('rCategory').addEventListener('input', () => syncCatChips('rCategory'));
     ['rName', 'rCategory', 'rBase', 'rMin', 'rFixedAmount', 'rFixedUnit', 'rCountUnit', 'rAnchorTime', 'rAnchorBlock', 'rAnchorRoutine', 'rAnchorSituation'].forEach((id) =>
       $(id).addEventListener('input', () => { if ($(id).getAttribute('aria-invalid')) setErr(id, '', id.startsWith('rAnchor') ? 'rAnchorErr' : null); }));
 
@@ -2929,7 +2964,7 @@
     ui.editBlock = null;
     clearErrs($('blockForm'));
     $('bName').value = '';
-    $('bKind').value = '수업';
+    setBlockKind('수업');
     document.querySelectorAll('input[name="bDay"]').forEach((el) => { el.checked = false; });
     $('bStart').value = '';
     $('bEnd').value = '';
@@ -2980,7 +3015,7 @@
       if (range) errs.push(setErr(range.field === 'start' ? 'bStart' : 'bEnd', range.msg));
       if (focusFirst(errs)) return;
 
-      const data = { name: $('bName').value.trim(), kind: $('bKind').value, days: days.sort(), start: $('bStart').value, end: $('bEnd').value };
+      const data = { name: $('bName').value.trim(), kind: blockKind(), days: days.sort(), start: $('bStart').value, end: $('bEnd').value };
       const editing = ui.editBlock && findBlock(ui.editBlock);
       const overlaps = C.findOverlaps(state.blocks, data, editing ? editing.id : null);
       let saved;

@@ -7,12 +7,12 @@
 <title>루틴메이커</title>
 <meta name="description" content="실제로 걸리는 시간을 재서, 고정 일정 사이 빈 시간에 지킬 수 있는 루틴을 세우는 웹앱">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=b2-22">
-<link rel="stylesheet" href="theme.css?v=b2-22">
-<script defer src="js/calc.js?v=b2-22"></script>
-<script defer src="js/store.js?v=b2-22"></script>
-<script defer src="js/sample.js?v=b2-22"></script>
-<script defer src="js/app.js?v=b2-22"></script>
+<link rel="stylesheet" href="style.css?v=b2-24">
+<link rel="stylesheet" href="theme.css?v=b2-24">
+<script defer src="js/calc.js?v=b2-24"></script>
+<script defer src="js/store.js?v=b2-24"></script>
+<script defer src="js/sample.js?v=b2-24"></script>
+<script defer src="js/app.js?v=b2-24"></script>
 </head>
 <body>
 <a class="skip" href="#main" id="skipLink">본문으로 건너뛰기 (메뉴 지나가기)</a>
@@ -125,6 +125,7 @@
             <div class="field">
               <label for="tCategory">카테고리</label>
               <input id="tCategory" list="categoryList" autocomplete="off" value="과제" aria-describedby="tCategoryErr">
+              <div class="chips cat-chips" id="tCatChips" role="group" aria-label="카테고리 고르기"></div>
               <p class="err" id="tCategoryErr"></p>
             </div>
             <div class="field">
@@ -166,12 +167,15 @@
               <input id="bName" autocomplete="off" placeholder="예: 자료구조" aria-describedby="bNameErr">
               <p class="err" id="bNameErr"></p>
             </div>
-            <div class="field">
-              <label for="bKind">종류</label>
-              <select id="bKind">
-                <option>수업</option><option>통학</option><option>알바</option><option>기타</option>
-              </select>
-            </div>
+            <fieldset class="field choice kind-set">
+              <legend>종류</legend>
+              <div class="daypick kindpick">
+                <label><input type="radio" name="bKind" value="수업" checked><span>수업</span></label>
+                <label><input type="radio" name="bKind" value="통학"><span>통학</span></label>
+                <label><input type="radio" name="bKind" value="알바"><span>알바</span></label>
+                <label><input type="radio" name="bKind" value="기타"><span>기타</span></label>
+              </div>
+            </fieldset>
           </div>
           <fieldset class="choice days" id="bDaysSet" aria-describedby="bDaysErr">
             <legend>요일</legend>
@@ -332,7 +336,9 @@
             </div>
             <div class="field">
               <label for="rCategory">카테고리</label>
-              <input id="rCategory" list="categoryList" autocomplete="off" value="공부" aria-describedby="rCategoryErr">
+              <input id="rCategory" list="categoryList" autocomplete="off" value="공부" aria-describedby="rCategoryErr rCategoryHint">
+              <div class="chips cat-chips" id="rCatChips" role="group" aria-label="카테고리 고르기"></div>
+              <p class="hint" id="rCategoryHint">목록에 없으면 새 이름을 적으면 돼요. 저장하면 다음부터 목록에 나와요.</p>
               <p class="err" id="rCategoryErr"></p>
             </div>
 

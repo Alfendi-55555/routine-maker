@@ -516,3 +516,12 @@ body.landing { display: block; padding-bottom: 0; }
 .ev .ev-name.tight { font-size: 0.56rem; line-height: 11px; -webkit-line-clamp: 1; line-clamp: 1; word-break: keep-all; white-space: nowrap; text-overflow: ellipsis; display: block; }
 .cal-zoom[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .cal-head .cal-zoom { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ---------- 카테고리 칩 (입력칸 아래, 누르면 칸에 들어감) ---------- */
+.cat-chips { margin-top: 6px; }
+.cat-chips button { min-height: 32px; font-weight: 600; color: var(--ink); }
+
+/* ---------- 고정 일정 종류: 카테고리 칩과 같은 모양 (고정 4가지) ---------- */
+.kind-set { border: 0; padding: 0; margin: 0; min-width: 0; }
+.kind-set legend { padding: 0; }
+.kindpick span { width: auto; height: 36px; padding: 0 14px; border-radius: 999px; font-size: .9rem; }
