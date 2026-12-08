@@ -525,3 +525,53 @@ body.landing { display: block; padding-bottom: 0; }
 .kind-set { border: 0; padding: 0; margin: 0; min-width: 0; }
 .kind-set legend { padding: 0; }
 .kindpick span { width: auto; height: 36px; padding: 0 14px; border-radius: 999px; font-size: .9rem; }
+
+/* ---------- 랜딩 재구성: 메뉴, 예시 카드, 필요한 이유, 다른 점, 약속 ---------- */
+.ld-nav { display: flex; align-items: center; gap: 20px; font-weight: 600; font-size: 0.95rem; }
+.ld-nav a:not(.btn) { color: var(--ink); text-decoration: none; }
+.ld-nav a:not(.btn):hover { text-decoration: underline; }
+@media (max-width: 719px) { .ld-nav a:not(.btn) { display: none; } }
+.ld-demo { margin: 0; display: grid; gap: 8px; max-width: 460px; width: 100%; justify-self: center; }
+.ld-demo figcaption { text-align: right; font-size: 0.8rem; }
+.ld-demo-card { padding: 22px; display: grid; gap: 16px; box-shadow: 0 18px 40px rgba(35, 48, 31, 0.12); }
+.ld-demo-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ld-demo-name { display: inline-flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 700; }
+.ld-demo-name i { width: 12px; height: 12px; border-radius: 50%; background: #8a76b5; }
+.ld-bars3 { display: grid; grid-template-columns: 76px 1fr 52px; gap: 10px 12px; align-items: center; }
+.ld-bars3 > :nth-child(3n) { text-align: right; }
+.ld-bars3 b { color: var(--accent); }
+.ld-bar.real { background: var(--terra); }
+.ld-ruti { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: var(--bg); }
+.ld-ruti svg { flex: none; }
+.ld-ruti p { font-size: 0.92rem; }
+.ld-tag { display: inline-flex; align-self: flex-start; justify-self: start; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.ld-tag.old { background: var(--line); color: var(--bark-ink); }
+.ld-tag.new { background: var(--accent-soft); color: var(--accent); }
+.ld-probs { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.ld-prob { display: grid; gap: 8px; align-content: start; padding: 20px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); }
+.ld-prob p { color: var(--muted); }
+.ld-prob-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--cream); color: var(--warn); }
+.ld-diff-lead { margin-bottom: 20px; }
+.ld-cmps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ld-cmp { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ld-cmp-old, .ld-cmp-new { display: grid; gap: 6px; align-content: start; padding: 16px 18px; border-radius: 20px; }
+.ld-cmp-old { background: var(--chip); }
+.ld-cmp-new { background: var(--surface); border: 1.5px solid var(--accent); }
+.ld-cmp h3 { font-size: 1.05rem; }
+.ld-cmp p { color: var(--muted); font-size: 0.92rem; }
+.ld-cmp-arrow { display: grid; place-items: center; height: 32px; color: var(--accent); }
+.ld-cmp-arrow svg { transform: rotate(90deg); }
+.ld-grow { display: grid; gap: 12px; }
+.ld-grow .stage-cards { max-width: 640px; }
+.ld-dark h2 { color: #f2ede1; margin: 0 0 8px; font-size: 1.25rem; }
+.ld-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.ld-rules li { display: flex; gap: 12px; }
+.ld-rules svg { flex: none; color: #c9d6bd; margin-top: 2px; }
+@media (min-width: 860px) {
+  .ld-probs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ld-cmp { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1.15fr); }
+  .ld-cmp-old, .ld-cmp-new { padding: 20px 22px; }
+  .ld-cmp-arrow { height: auto; }
+  .ld-cmp-arrow svg { transform: none; }
+  .ld-rules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

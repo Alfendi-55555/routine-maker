@@ -5,108 +5,138 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>루틴메이커 소개</title>
-<meta name="description" content="목표는 행동으로, 시간은 거울로. 빈 시간에 맞는 루틴을 세우고 걸린 시간으로 예상을 바로잡는 웹앱 루틴메이커 소개">
+<meta name="description" content="목표는 행동으로, 시간은 거울로. 빈 시간에 루틴을 넣고 싶은 대학생을 위해, 측정한 시간으로 다음 예상을 바로잡아 주는 웹앱 루틴메이커 소개">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=b2-24">
-<link rel="stylesheet" href="theme.css?v=b2-24">
+<link rel="stylesheet" href="style.css?v=b2-25">
+<link rel="stylesheet" href="theme.css?v=b2-25">
 </head>
 <body class="landing">
 <header class="ld-top ld-wrap">
   <span class="brand">루틴메이커</span>
-  <a class="btn primary small" href="index.html">바로 열기</a>
+  <nav class="ld-nav" aria-label="소개 메뉴">
+    <a href="#problemH">필요한 이유</a>
+    <a href="#diffH">다른 점</a>
+    <a href="#howH">사용법</a>
+    <a class="btn primary small" href="index.html">바로 열기</a>
+  </nav>
 </header>
 
 <main>
   <section class="ld-hero ld-wrap" aria-labelledby="heroH">
     <div class="ld-hero-text">
-      <p class="ld-kicker">빈 시간 · 루틴 · 기록</p>
+      <p class="ld-kicker">빈 시간에 루틴을 넣고 싶은 대학생을 위해</p>
       <h1 id="heroH">목표는 행동으로,<br>시간은 거울로.</h1>
-      <p class="ld-lead">오늘 빈 시간에 맞는 루틴을 알려 주고, 실제로 걸린 시간을 모아 내 예상을 조금씩 바로잡아 줘요.</p>
+      <p class="ld-lead">‘이 정도면 되겠지’ 하고 잡은 시간이 자꾸 모자라나요? 실제로 걸린 시간을 모아, 다음 예상을 조금씩 바로잡아 드려요.</p>
       <div class="row">
         <a class="btn primary ld-cta" href="index.html">시작하기</a>
         <a class="btn ld-cta" href="index.html#sample">예시 기록으로 둘러보기</a>
       </div>
       <p class="sub">가입 없이 바로 써요 · 기록은 이 기기에만 저장돼요</p>
     </div>
-    <div class="ld-art" aria-hidden="true">
-      <svg viewBox="0 0 400 330" width="100%">
-        <circle cx="200" cy="150" r="140" class="ld-disc"/>
-        <g transform="translate(200 150) scale(0.78) translate(-160 -160)">
-          <g class="ld-on"><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(30 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(60 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(90 160 160)"/></g>
-          <path class="ld-half" d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(120 160 160)"/>
-          <g class="ld-off"><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(150 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(180 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(210 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(240 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(270 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(300 160 160)"/><path d="M160 106C140 80 142 44 160 22C178 44 180 80 160 106Z" transform="rotate(330 160 160)"/></g>
-          <circle cx="160" cy="160" r="50" class="ld-core"/>
-          <circle cx="160" cy="160" r="9" fill="#d18a2e"/>
-        </g>
-        <path d="M10 312H390" class="ld-vine"/>
-        <rect x="70" y="304" width="56" height="16" rx="8" class="ld-bark"/>
-        <rect x="250" y="304" width="44" height="16" rx="8" class="ld-bark"/>
-        <path d="M150 312c-6.5-6-6.5-16 0-23c6.5 7 6.5 17 0 23z" fill="#5873b8"/>
-        <path d="M320 312c-6.5-6-6.5-16 0-23c6.5 7 6.5 17 0 23z" fill="#d18a2e"/>
-        <path d="M333 312c-6.5 6-6.5 14 0 16c6.5-2 6.5-10 0-16z" fill="#c2607a"/>
-        <circle cx="196" cy="312" r="7" class="ld-now"/>
-      </svg>
+    <figure class="ld-demo">
+      <div class="card ld-demo-card">
+        <div class="ld-demo-head">
+          <span class="ld-demo-name"><i aria-hidden="true"></i>팀플 회의록 정리</span>
+          <span class="ld-tag new">기록 8번</span>
+        </div>
+        <div class="ld-bars3" role="img" aria-label="내 예상 40분, 실제로는 보통 67분, 앱이 보정한 다음 예상 65분">
+          <span class="sub">내 예상</span><span class="ld-bar mine" style="width: 58%"></span><span class="num">40분</span>
+          <span class="sub">실제 보통</span><span class="ld-bar real" style="width: 97%"></span><span class="num">67분</span>
+          <b>다음 예상</b><span class="ld-bar app" style="width: 94%"></span><b class="num">65분</b>
+        </div>
+        <div class="ld-ruti">
+          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><circle cx="20" cy="21" r="17" fill="var(--teal-mid)"/><circle cx="14" cy="19" r="2.2" fill="var(--ink)"/><circle cx="26" cy="19" r="2.2" fill="var(--ink)"/><path d="M14 26 Q20 31 26 26" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/></svg>
+          <p><b>루티의 제안</b><br><span class="sub">기본 시간을 40분에서 60분으로 늘려 볼까요? 고칠지는 직접 정해요.</span></p>
+        </div>
+      </div>
+      <figcaption class="sub">예시 기록으로 만든 화면이에요</figcaption>
+    </figure>
+  </section>
+
+  <section class="ld-band" aria-labelledby="problemH">
+    <div class="ld-wrap">
+      <p class="ld-kicker">필요한 이유</p>
+      <h2 id="problemH">계획이 어긋나는 건 의지 때문이 아니라<br>내가 사용하는 시간을 몰라서예요</h2>
+      <ul class="ld-probs">
+        <li class="ld-prob">
+          <span class="ld-prob-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16"/></svg></span>
+          <h3>빈 시간이 요일마다 달라요</h3>
+          <p>수업·통학·알바 사이 틈이 매일 바뀌어서, 루틴을 어디에 넣을지 정하기 어려워요.</p>
+        </li>
+        <li class="ld-prob">
+          <span class="ld-prob-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a7 7 0 1 0 14 0a7 7 0 0 0-14 0zM12 13V9M10 3h4"/></svg></span>
+          <h3>걸릴 시간을 늘 짧게 잡아요</h3>
+          <p>사람은 지난번에 오래 걸린 걸 잊고 또 짧게 예상해요. ‘계획 오류’라고 불리는 잘 알려진 현상이에요.</p>
+        </li>
+        <li class="ld-prob">
+          <span class="ld-prob-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c3-6 6 4 9-3s4-6 7-5"/><path d="M17 14l3-4 1 5"/></svg></span>
+          <h3>한두 번 놓치면 그만둬요</h3>
+          <p>계획이 밀려 하루를 놓치면, 이어 온 기록이 끊긴 것 같아 다시 시작하기 어려워요.</p>
+        </li>
+      </ul>
     </div>
+  </section>
+
+  <section class="ld-wrap" aria-labelledby="diffH">
+    <p class="ld-kicker">다른 점</p>
+    <h2 id="diffH">측정만 하거나, 체크만 하는 데서 한 걸음 더</h2>
+    <p class="ld-lead ld-diff-lead">시간 관리 앱은 많아요. 루틴메이커는 그중 ‘다음 계획이 덜 빗나가게’ 하는 데 집중해요.</p>
+    <ul class="ld-cmps">
+      <li class="ld-cmp">
+        <div class="ld-cmp-old"><span class="ld-tag old">타이머 앱은 흔히</span><h3>시간을 측정하고 끝나요</h3><p>측정한 기록은 쌓이지만, 다음 계획에는 쓰이지 않아요.</p></div>
+        <span class="ld-cmp-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <div class="ld-cmp-new"><span class="ld-tag new">루틴메이커는</span><h3>측정한 시간으로 다음 예상을 바로잡아요</h3><p>같은 루틴의 최근 10번 기록으로 다음 예상을 보정해 보여 줘요.</p></div>
+      </li>
+      <li class="ld-cmp">
+        <div class="ld-cmp-old"><span class="ld-tag old">일정·플래너 앱은 흔히</span><h3>걸릴 시간을 직접 적어야 해요</h3><p>내가 짧게 적으면, 짜 둔 일정도 같이 어긋나요.</p></div>
+        <span class="ld-cmp-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <div class="ld-cmp-new"><span class="ld-tag new">루틴메이커는</span><h3>빈 시간에 정말 들어가는지 알려 줘요</h3><p>시간표를 뺀 오늘 빈 시간과 보정한 예상을 맞대어 ‘충분 · 최소만 · 부족’으로 보여 줘요.</p></div>
+      </li>
+      <li class="ld-cmp">
+        <div class="ld-cmp-old"><span class="ld-tag old">습관 앱은 흔히</span><h3>했다·안 했다만 세요</h3><p>한 번 놓치면 연속이 처음으로 돌아가는 방식이 많아요.</p></div>
+        <span class="ld-cmp-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <div class="ld-cmp-new"><span class="ld-tag new">루틴메이커는</span><h3>최소만 해도 완료, 놓쳐도 이어져요</h3><p>바쁜 날엔 최소 시간만 채우면 되고, 한 번 놓쳐도 바로 다시 하면 연속이 이어져요.</p></div>
+      </li>
+      <li class="ld-cmp">
+        <div class="ld-cmp-old"><span class="ld-tag old">공부 타이머는 흔히</span><h3>더 오래 한 시간을 겨뤄요</h3><p>순위가 생기면 시간이 목표가 되기 쉬워요.</p></div>
+        <span class="ld-cmp-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <div class="ld-cmp-new"><span class="ld-tag new">루틴메이커는</span><h3>시간을 판단하지 않고 비춰 줘요</h3><p>줄이라고도, 늘리라고도 하지 않아요. 목표는 정한 만큼 하는 것 하나예요.</p></div>
+      </li>
+    </ul>
   </section>
 
   <section class="ld-band" aria-labelledby="howH">
     <div class="ld-wrap">
-      <p class="ld-kicker">이렇게 써요</p>
+      <p class="ld-kicker">사용법</p>
       <h2 id="howH">세 단계면 충분해요</h2>
       <ol class="ld-steps">
-        <li><span class="ld-n">1</span><h3>고정 일정 넣기</h3><p>수업·통학·알바처럼 매주 같은 일정을 넣으면 남는 빈 시간이 보여요. 시간표 사진으로도 넣을 수 있어요.</p></li>
-        <li><span class="ld-n">2</span><h3>루틴 심기</h3><p>‘수업 끝나면’, ‘집 도착하면’처럼 시작 신호와 기본·최소 시간을 정해요. 바쁜 날엔 최소만 해도 한 번이에요.</p></li>
-        <li><span class="ld-n">3</span><h3>하고, 체크하기</h3><p>타이머를 켜고 단계를 체크하며 해요. 끝나면 걸린 시간이 단계별로 남아요.</p></li>
+        <li><span class="ld-n">1</span><h3>고정 일정 넣기</h3><p>수업·통학·알바를 넣으면 남는 빈 시간이 보여요. 시간표 사진으로도 넣을 수 있어요.</p></li>
+        <li><span class="ld-n">2</span><h3>루틴 심기</h3><p>‘매일 22시’, ‘수업 끝나면’, ‘빈 시간에 주 3번’처럼 정하고, 기본·최소 시간을 적어요.</p></li>
+        <li><span class="ld-n">3</span><h3>하고, 돌아보기</h3><p>타이머를 켜고 단계를 체크하며 해요. 쌓인 기록으로 예상이 바로잡히고, 루티가 다듬을 점을 제안해요.</p></li>
       </ol>
     </div>
   </section>
 
-  <section class="ld-wrap ld-two" aria-label="시간은 거울 · 이어 가면 자라요">
-    <div>
-      <p class="ld-kicker">시간은 거울</p>
-      <h2>내 예상과 실제의 차이를<br>앱이 기억해요</h2>
-      <div class="card ld-mirror">
-        <div class="ld-bars">
-          <span class="sub">내 예상</span><span class="ld-bar mine"></span><span class="num">45분</span>
-          <span class="sub">실제 8번</span><span class="ld-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="num sub">34~44</span>
-          <b>앱 예상</b><span class="ld-bar app"></span><b class="num">39분</b>
-        </div>
-        <p class="sub">기록이 3번 쌓이면 다음 예상을 보정해요. 내가 정한 시간은 그대로 두고, 고칠지는 직접 정해요.</p>
-      </div>
+  <section class="ld-wrap ld-grow" aria-labelledby="growH">
+    <p class="ld-kicker">성장 단계</p>
+    <h2 id="growH">씨앗에서 꽃까지</h2>
+    <div class="stage-cards ld-stages">
+      <div class="stage-card st-seed"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16.5a4 3 0 1 0 8 0a4 3 0 1 0-8 0M5 20.5h14"/></svg><b>씨앗</b><span class="num">1–2번</span></div>
+      <div class="stage-card"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 13C12 9 9.5 6.5 5 6.5 5 10.5 7.5 13 12 13ZM12 13C12 9.5 14.5 7.5 19 7.5 19 11 16.5 13 12 13Z"/></svg><b>새싹</b><span class="num">3–6번</span></div>
+      <div class="stage-card"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M12 16c0-3-2.5-5-6-5c0 3 2.5 5 6 5zM12 12c0-3 2.5-5 6-5c0 3-2.5 5-6 5zM12 9c0-2 1-4 3-5"/></svg><b>잎</b><span class="num">7–13번</span></div>
+      <div class="stage-card st-flower"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-9M9.8 4.8a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M13.4 8.4a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M6.2 8.4a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M9.8 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0"/></svg><b>꽃</b><span class="num">14번+</span></div>
     </div>
-    <div>
-      <p class="ld-kicker">이어 가면 자라요</p>
-      <h2>씨앗에서 꽃까지</h2>
-      <div class="stage-cards ld-stages">
-        <div class="stage-card st-seed"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16.5a4 3 0 1 0 8 0a4 3 0 1 0-8 0M5 20.5h14"/></svg><b>씨앗</b><span class="num">1–2번</span></div>
-        <div class="stage-card"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8M12 13C12 9 9.5 6.5 5 6.5 5 10.5 7.5 13 12 13ZM12 13C12 9.5 14.5 7.5 19 7.5 19 11 16.5 13 12 13Z"/></svg><b>새싹</b><span class="num">3–6번</span></div>
-        <div class="stage-card"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M12 16c0-3-2.5-5-6-5c0 3 2.5 5 6 5zM12 12c0-3 2.5-5 6-5c0 3-2.5 5-6 5zM12 9c0-2 1-4 3-5"/></svg><b>잎</b><span class="num">7–13번</span></div>
-        <div class="stage-card st-flower"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-9M9.8 4.8a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M13.4 8.4a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M6.2 8.4a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M9.8 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0"/></svg><b>꽃</b><span class="num">14번+</span></div>
-      </div>
-      <p class="sub">끊기지 않고 이어 온 횟수만큼 자라요. 한 번 놓쳐도 바로 다시 하면 이어져요.</p>
-    </div>
+    <p class="sub">끊기지 않고 이어 온 횟수만큼 자라요. 앱을 열 때마다 내 루틴들이 정원처럼 돋아나요.</p>
   </section>
 
-  <section class="ld-wrap" aria-labelledby="ruleH">
-    <p class="ld-kicker">지키는 원칙</p>
-    <h2 id="ruleH">두 가지만 약속해요</h2>
-    <div class="principles">
-      <div>
-        <h3>목표는 행동, 시간은 거울</h3>
-        <p>목표는 정한 횟수만큼 하는 것 하나예요. 걸린 시간은 줄이라고 하지 않고, 판단 없이 보여 주며 다음 계획에만 써요.</p>
-      </div>
-      <div>
-        <h3>정직하게 남길 수 있는 것만 재요</h3>
-        <p>시작·끝 버튼과 분량만 기록해요. 잰 시간에는 딴짓한 시간도 들어가요. 계획에 필요한 건 그 일에 묶여 있던 시간이기 때문이에요.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="ld-dark" aria-labelledby="dataH">
+  <section class="ld-dark" aria-labelledby="ruleH">
     <div class="ld-wrap">
-      <h2 id="dataH" class="sr-only">기록은 어디에 저장되나요</h2>
-      <p>기록은 이 브라우저(localStorage)에만 저장돼요. 로그인도, 기록 전송도 없어요. 기기를 바꿀 때는 설정 › 기록 관리에서 내보내고 새 기기에서 가져오면 돼요.</p>
-      <p>AI는 ‘AI 추천받기’(할 일 이름과 카테고리)와 ‘시간표 사진으로 넣기’(고른 사진 한 장)를 누를 때만 써요. 단계 이름과 일정 후보를 추천할 뿐, 시간은 추천하지 않아요.</p>
+      <h2 id="ruleH">지키는 약속</h2>
+      <ul class="ld-rules">
+        <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></svg><span>기록은 이 기기의 브라우저(localStorage)에만 저장돼요. 계정도, 기록 전송도 없어요. 기기를 바꿀 때는 설정 › 기록 관리에서 내보내고 가져오면 돼요.</span></li>
+        <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><span>AI는 ‘AI 추천받기’(할 일 이름과 카테고리)와 ‘시간표 사진으로 넣기’(고른 사진 한 장)를 누를 때만 써요. 단계 이름과 일정 후보만 추천하고, 시간은 추천하지 않아서 내 예상이 그대로 남아요.</span></li>
+        <li><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a7 7 0 1 0 14 0a7 7 0 0 0-14 0zM12 13V9"/></svg><span>시작·끝 버튼과 단계 체크만으로 기록이 남아요. 딴짓한 시간도 그 일에 묶인 시간으로 정직하게 측정해요.</span></li>
+      </ul>
     </div>
   </section>
 
