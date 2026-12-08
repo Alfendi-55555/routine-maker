@@ -575,3 +575,33 @@ body.landing { display: block; padding-bottom: 0; }
   .ld-cmp-arrow svg { transform: none; }
   .ld-rules { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ---------- 고정 일정 편집: 사진 / 캘린더 파일로 넣기 두 버튼 ---------- */
+.tt-btns { display: grid; gap: 8px; }
+.tt-btns .new-btn { width: 100%; }
+
+/* ---------- 요일 칩은 좁은 화면에서도 한 줄 (7칸을 폭에 맞춰 나눔) ---------- */
+.daypick:not(.kindpick) { display: grid; grid-template-columns: repeat(7, minmax(0, 40px)); gap: 5px; flex-wrap: nowrap; }
+.daypick:not(.kindpick) span { width: 100%; height: auto; aspect-ratio: 1; }
+/* 아이콘이 들어간 버튼: 아이콘과 글자 사이 간격 */
+.tt-body .btn, .tt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.tt-row .kindpick { flex-wrap: wrap; }
+
+/* ---------- 시간표 사진·캘린더 파일 후보: 입력칸을 다른 입력칸(.field)과 같은 모양으로 ---------- */
+.tt-row input[type="text"], .tt-row input[type="time"] {
+  min-width: 0; min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--field); border-radius: 12px; background: #fffdf7; color: var(--ink);
+}
+.tt-row input[type="time"] { flex: 1 1 0; }
+.tt-row input[type="text"]:focus-visible, .tt-row input[type="time"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.tt-line input[type="checkbox"] { width: 22px; height: 22px; }
+.tt-row { padding: 14px; gap: 10px; }
+@media (prefers-color-scheme: dark) {
+  .tt-row input[type="text"], .tt-row input[type="time"] { background: var(--bg); }
+}
+.tt-row > * { min-width: 0; }
+.tt-row .daypick:not(.kindpick) { grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 320px; }
+.tt-list > .tt-row { padding: 14px; }
+.tt-list > .tt-row:last-child { border-bottom: 1px solid var(--line); }
+.tt-row input[type="time"] { padding: 8px 6px 8px 10px; font-size: 0.95rem; }
+.tt-row .tt-line:has(input[type="time"]) { gap: 6px; flex-wrap: nowrap; }

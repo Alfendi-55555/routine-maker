@@ -228,7 +228,9 @@ test('입력 검사 메시지', () => {
   assert.equal(Calc.checkAmount('0'), '1 이상의 정수로 적어 주세요');
   assert.equal(Calc.checkAmount('34'), '');
   assert.equal(Calc.checkUnit(''), '단위를 적어 주세요 (예: 장, 문제, 쪽)');
-  assert.deepEqual(Calc.checkTimeRange('11:00', '10:00'), { field: 'end', msg: '끝 시각은 시작보다 늦어야 해요' });
+  assert.equal(Calc.checkTimeRange('11:00', '10:00').field, 'end');
+  assert.match(Calc.checkTimeRange('23:00', '01:00').msg, /자정을 넘는/);
+  assert.deepEqual(Calc.checkTimeRange('10:00', '10:00'), { field: 'end', msg: '끝 시각은 시작보다 늦어야 해요' });
   assert.equal(Calc.checkTimeRange('10:00', '11:00'), null);
 });
 
@@ -774,4 +776,42 @@ test('상황 버튼 순서: 지금 시간대에 자주 누른 상황이 먼저, 
   const old = [{ id: 'x', label: '집 도착', at: new Date(2026, 9, 1, 18).toISOString() }];
   assert.deepEqual(Calc.rankSituations(['운동 끝', '집 도착'], old, now), ['운동 끝', '집 도착'], '28일보다 오래된 건 세지 않음');
   assert.equal(Calc.rankSituations(['새벽', '밤'], [{ id: 'n', label: '밤', at: new Date(2026, 10, 30, 23, 50).toISOString() }], new Date(2026, 11, 1, 0, 20))[0], '밤', '자정을 넘어도 가까운 시각');
+});
+
+test('시각 루틴이 하루 안에 들어가는지 (하루 시작·끝, 자정 넘는 하루 끝)', () => {
+  const day = { dayStart: '08:00', dayEnd: '23:00' };
+  assert.equal(Calc.checkAnchorFits('22:00', 30, day), '');
+  assert.match(Calc.checkAnchorFits('23:30', 60, day), /하루 끝\(23:00\)보다 늦은/);
+  assert.match(Calc.checkAnchorFits('22:30', 60, day), /기본 60분까지 하면 하루 끝/);
+  assert.match(Calc.checkAnchorFits('07:00', 30, day), /하루 시작\(08:00\)보다 이른/);
+  const late = { dayStart: '08:00', dayEnd: '02:00' };
+  assert.equal(Calc.checkAnchorFits('23:30', 60, late), '', '하루 끝이 새벽 2시면 23:30~00:30은 괜찮음');
+  assert.equal(Calc.checkAnchorFits('00:30', 60, late), '', '새벽 0:30은 전날 24:30으로 봄');
+  assert.match(Calc.checkAnchorFits('01:30', 60, late), /하루 끝\(02:00\)을 넘겨요/);
+});
+
+test('캘린더 파일(.ics): 매주 반복 일정만 고정 일정 후보로, 나머지는 건너뛴 개수만', () => {
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Google Inc//Google Calendar 70.9054//EN',
+    'BEGIN:VEVENT', 'DTSTART;TZID=Asia/Seoul:20260902T103000', 'DTEND;TZID=Asia/Seoul:20260902T114500',
+    'RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20261231T145959Z;BYDAY=MO,WE', 'SUMMARY:자료구조\, 이론', 'END:VEVENT',
+    // 같은 일정이 한 번 바뀐 것 (RECURRENCE-ID): 건너뜀
+    'BEGIN:VEVENT', 'DTSTART;TZID=Asia/Seoul:20261005T110000', 'DTEND;TZID=Asia/Seoul:20261005T120000', 'RECURRENCE-ID;TZID=Asia/Seoul:20261005T103000', 'SUMMARY:자료구조', 'END:VEVENT',
+    // 긴 줄 접힘 + DURATION + BYDAY 없음(시작 요일)
+    'BEGIN:VEVENT', 'DTSTART:20260904T140000', 'DURATION:PT5H', 'RRULE:FREQ=WEEKLY', 'SUMMARY:카페 ', ' 알바', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART;TZID=Asia/Seoul:20261010T190000', 'DTEND;TZID=Asia/Seoul:20261010T210000', 'SUMMARY:동아리 회식', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART;VALUE=DATE:20261003', 'DTEND;VALUE=DATE:20261004', 'RRULE:FREQ=WEEKLY', 'SUMMARY:종일', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART:20260901T230000', 'DTEND:20260902T010000', 'RRULE:FREQ=WEEKLY;BYDAY=TU', 'SUMMARY:야간 알바', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART:20260901T090000', 'DTEND:20260901T100000', 'RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=TU', 'SUMMARY:격주 스터디', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART:20250301T090000', 'DTEND:20250301T100000', 'RRULE:FREQ=WEEKLY;UNTIL=20250601;BYDAY=SA', 'SUMMARY:지난 학기', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART:20260901T090000', 'DTEND:20260901T100000', 'RRULE:FREQ=WEEKLY;BYDAY=TH', 'STATUS:CANCELLED', 'SUMMARY:취소됨', 'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  const res = Calc.parseIcs(ics, new Date(2026, 11, 9));
+  assert.deepEqual(res.blocks, [
+    { name: '자료구조, 이론', days: [1, 3], start: '10:30', end: '11:45' },
+    { name: '카페 알바', days: [5], start: '14:00', end: '19:00' }
+  ]);
+  assert.deepEqual(res.skipped, { once: 1, allDay: 1, overnight: 1, other: 1, ended: 1 });
+  assert.deepEqual(Calc.parseIcs('아무 글', new Date()).blocks, []);
 });

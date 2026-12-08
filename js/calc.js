@@ -803,8 +803,100 @@
   function checkTimeRange(start, end) {
     if (isNaN(toMin(start))) return { field: 'start', msg: '시작 시각을 골라 주세요' };
     if (isNaN(toMin(end))) return { field: 'end', msg: '끝 시각을 골라 주세요' };
-    if (toMin(end) <= toMin(start)) return { field: 'end', msg: '끝 시각은 시작보다 늦어야 해요' };
+    if (toMin(end) === toMin(start)) return { field: 'end', msg: '끝 시각은 시작보다 늦어야 해요' };
+    // 끝이 시작보다 이르면 자정을 넘긴 일정: 고정 일정은 하루 안에서만 다룬다
+    if (toMin(end) < toMin(start)) return { field: 'end', msg: '자정을 넘는 고정 일정은 넣을 수 없어요. 자정 전과 후, 두 개로 나눠 넣어 주세요' };
     return null;
+  }
+  /* 시각 루틴이 앱 안의 하루(하루 시작 ~ 하루 끝) 안에 들어가는지. 하루 끝이 자정을 넘으면 그 전 새벽 시각은 다음 날로 본다 */
+  function checkAnchorFits(time, baseMin, settings) {
+    var t = toMin(time), s = toMin(settings.dayStart), e = dayEndMin(settings), shift = rolloverMin(settings);
+    if (isNaN(t) || !(baseMin > 0)) return '';
+    var at = t < shift ? t + 1440 : t;
+    if (at < s) return '하루 시작(' + settings.dayStart + ')보다 이른 시각이에요. 시각을 늦추거나 설정 › 하루 설정에서 하루 시작을 앞당겨 주세요';
+    if (at >= e) return '하루 끝(' + settings.dayEnd + ')보다 늦은 시각이에요. 시각을 앞당기거나 설정 › 하루 설정에서 하루 끝을 늦춰 주세요';
+    if (at + baseMin > e) return '기본 ' + baseMin + '분까지 하면 하루 끝(' + settings.dayEnd + ')을 넘겨요. 시각을 앞당기거나 설정 › 하루 설정에서 하루 끝을 늦춰 주세요';
+    return '';
+  }
+
+  // ---------- 캘린더 파일(.ics)에서 고정 일정 후보 읽기 ----------
+  /* 구글 캘린더 등에서 내보낸 iCalendar 글을 읽어, 매주 반복되는 일정만 고정 일정 후보로 돌려준다.
+   * 하루 안에 끝나는 시각 일정만 (종일·자정을 넘는·한 번뿐인·격주 일정은 건너뛰고 개수만 센다).
+   * 시각: 끝에 Z가 붙은 UTC 시각은 이 기기 시간대로 바꾸고, 그 밖(TZID 있음·없음)은 적힌 시각 그대로 쓴다.
+   * now: 이미 끝난 반복(UNTIL이 지난)을 거르는 기준 */
+  var ICS_DAYS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+  function icsUnescape(v) { return v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim(); }
+  function icsTime(prop) {
+    // prop: { params, value } → { date: Date(이 기기 기준), allDay }
+    var v = prop.value, m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(v);
+    if (!m) return null;
+    if (!m[4] || /VALUE=DATE(?!-)/i.test(prop.params)) return { allDay: true };
+    var y = +m[1], mo = +m[2] - 1, d = +m[3], h = +m[4], mi = +m[5];
+    var date = m[7] ? new Date(Date.UTC(y, mo, d, h, mi)) : new Date(y, mo, d, h, mi);
+    return { allDay: false, date: date };
+  }
+  function icsDuration(v) {
+    var m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(v || '');
+    if (!m) return NaN;
+    return (+(m[1] || 0)) * 1440 + (+(m[2] || 0)) * 60 + (+(m[3] || 0));
+  }
+  function parseIcs(text, now) {
+    var lines = String(text || '').replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+    var events = [], cur = null;
+    lines.forEach(function (line) {
+      if (/^BEGIN:VEVENT$/i.test(line)) { cur = {}; return; }
+      if (/^END:VEVENT$/i.test(line)) { if (cur) events.push(cur); cur = null; return; }
+      if (!cur) return;
+      var i = line.indexOf(':');
+      if (i < 0) return;
+      var head = line.slice(0, i), value = line.slice(i + 1);
+      var semi = head.indexOf(';');
+      var name = (semi < 0 ? head : head.slice(0, semi)).toUpperCase(), params = semi < 0 ? '' : head.slice(semi + 1);
+      if (!(name in cur)) cur[name] = { params: params, value: value };
+    });
+    var nowMs = (now ? new Date(now) : new Date()).getTime();
+    var out = [], skipped = { once: 0, allDay: 0, overnight: 0, other: 0, ended: 0 };
+    var seen = {};
+    events.forEach(function (ev) {
+      if (ev['RECURRENCE-ID']) return; // 반복 일정의 한 번만 바뀐 경우: 원래 일정으로 충분
+      if (ev.STATUS && /CANCELLED/i.test(ev.STATUS.value)) return;
+      var st = ev.DTSTART && icsTime(ev.DTSTART);
+      if (!st) { skipped.other++; return; }
+      if (st.allDay) { skipped.allDay++; return; }
+      var rr = ev.RRULE ? ev.RRULE.value.toUpperCase() : '';
+      var rule = {};
+      rr.split(';').forEach(function (p) { var kv = p.split('='); if (kv[1]) rule[kv[0]] = kv[1]; });
+      if (rule.FREQ !== 'WEEKLY' || (rule.INTERVAL && rule.INTERVAL !== '1')) { if (rr) skipped.other++; else skipped.once++; return; }
+      if (rule.UNTIL) {
+        var u = icsTime({ params: '', value: rule.UNTIL });
+        if (u && !u.allDay && u.date.getTime() < nowMs) { skipped.ended++; return; }
+        if (u && u.allDay) {
+          var um = /^(\d{4})(\d{2})(\d{2})/.exec(rule.UNTIL);
+          if (um && new Date(+um[1], +um[2] - 1, +um[3], 23, 59).getTime() < nowMs) { skipped.ended++; return; }
+        }
+      }
+      var len;
+      if (ev.DTEND) {
+        var en = icsTime(ev.DTEND);
+        if (!en || en.allDay) { skipped.other++; return; }
+        len = Math.round((en.date.getTime() - st.date.getTime()) / 60000);
+      } else len = icsDuration(ev.DURATION && ev.DURATION.value);
+      if (!(len > 0)) { skipped.other++; return; }
+      var startMin = st.date.getHours() * 60 + st.date.getMinutes();
+      if (startMin + len > 1440) { skipped.overnight++; return; }
+      var days;
+      if (rule.BYDAY) {
+        days = rule.BYDAY.split(',').map(function (c) { return ICS_DAYS[c.replace(/^[+-]?\d+/, '')]; }).filter(function (d) { return d != null; });
+      } else days = [st.date.getDay()];
+      if (!days.length) { skipped.other++; return; }
+      var title = ev.SUMMARY ? icsUnescape(ev.SUMMARY.value) : '';
+      var item = { name: (title || '이름 없는 일정').slice(0, 50), days: days, start: fmtHM(startMin), end: fmtHM(startMin + len) };
+      var key = item.name + '|' + item.start + '|' + item.end + '|' + days.slice().sort().join(',');
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(item);
+    });
+    return { blocks: out, skipped: skipped };
   }
 
   var Calc = {
@@ -827,7 +919,7 @@
     actualMinutes: actualMinutes, delayMinutes: delayMinutes, compareHalves: compareHalves,
     observeDuration: observeDuration, observeDelay: observeDelay, durationSentence: durationSentence, delaySentence: delaySentence,
     checkName: checkName, checkCategory: checkCategory, checkMinutes: checkMinutes, checkAmount: checkAmount,
-    checkUnit: checkUnit, checkTimeRange: checkTimeRange
+    checkUnit: checkUnit, checkTimeRange: checkTimeRange, checkAnchorFits: checkAnchorFits, parseIcs: parseIcs
   };
 
   if (typeof module === 'object' && module.exports) module.exports = Calc;
