@@ -179,14 +179,14 @@
   // ---------- 상태 안내 ----------
   /* action: { label, onclick } — 예: 지운 기록 되돌리기 */
   function showStatus(kind, title, body, action) {
-    // 설정 창이 열려 있으면 창 안에도 같은 안내를 보여 준다 (창 뒤의 안내는 안 보이므로)
-    const sd = $('settingsDialog');
-    if (sd && sd.open) {
-      const box = $('settingsStatus');
+    // 설정·고정 일정 편집 창이 열려 있으면 창 안에도 같은 안내를 보여 준다 (창 뒤의 안내는 안 보이므로)
+    [['settingsDialog', 'settingsStatus'], ['blocksDialog', 'blocksStatus']].forEach(([dlg, id]) => {
+      const sd = $(dlg), box = $(id);
+      if (!sd || !sd.open || !box) return;
       box.className = 'status ' + kind;
       box.replaceChildren(...[h('strong', null, title), body ? h('span', null, body) : null,
         action ? h('span', null, h('button', { type: 'button', class: 'btn small', onclick: action.onclick }, action.label)) : null].filter(Boolean));
-    }
+    });
     const el = $('status');
     clearTimeout(statusTimer);
     const toast = kind === 'info';
@@ -494,7 +494,11 @@
     ui.blocksReturn = document.activeElement;
     if (!blocksHome) { blocksHome = document.createComment('block-form-home'); $('blockForm').before(blocksHome); }
     const dlg = $('blocksDialog');
-    if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+    if (!dlg.open) {
+      $('blocksStatus').className = 'status';
+      $('blocksStatus').replaceChildren();
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    }
     selectBlock(sel || (state.blocks[0] ? sortedBlocks()[0].id : 'new'));
     const first = sel === 'new' || !state.blocks.length ? $('bName') : document.querySelector('#blocksList [aria-current="true"]');
     if (first) first.focus();
@@ -560,16 +564,40 @@
     const ttBtn = h('div', { class: 'tt-btns' },
       h('button', { type: 'button', class: 'new-btn tt-btn', onclick: () => openTimetable('photo') }, svgIcon(ICON_IMAGE, 15), '시간표 사진으로 넣기'),
       h('button', { type: 'button', class: 'new-btn tt-btn', onclick: () => openTimetable('ics') }, svgIcon(ICON_CAL_FILE, 15), '캘린더 파일로 넣기'));
+    const outBtn = state.blocks.length ? h('div', { class: 'blk-out' },
+      h('button', { type: 'button', class: 'btn small', id: 'btnBlocksExport', onclick: exportBlocksIcs }, svgIcon(ICON_CAL_FILE, 14), '고정 일정을 캘린더 파일로 내보내기'),
+      h('p', { class: 'hint' }, '구글 캘린더 같은 앱에 매주 반복 일정으로 넣을 수 있어요. 공휴일에 쉬는 설정은 담기지 않아요.')) : '';
     const list = h('ul', { class: 'plain blk-list' }, items);
     if (isWide()) {
-      $('blocksList').replaceChildren(list, ttBtn, addBtn);
+      $('blocksList').replaceChildren(list, ttBtn, addBtn, outBtn);
       $('blocksFormHost').replaceChildren(formBox);
     } else {
       // 휴대폰: 고른 줄 바로 아래에 고치기 칸, 새로 넣기는 맨 아래
       const li = sel === 'new' ? null : [...list.children].find((n) => n.querySelector('[aria-current="true"]'));
       if (li) li.append(formBox);
-      $('blocksList').replaceChildren(list, ttBtn, addBtn, sel === 'new' ? formBox : '');
+      $('blocksList').replaceChildren(list, ttBtn, addBtn, sel === 'new' ? formBox : '', outBtn);
       $('blocksFormHost').replaceChildren();
+    }
+  }
+
+  /* 캘린더 파일(.ics) 내려받기: 고정 일정·루틴 내보내기가 같이 쓴다 */
+  function downloadIcs(text, name) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+    const a = h('a', { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  function exportBlocksIcs() {
+    const res = C.buildBlocksIcs(state.blocks, new Date());
+    if (!res.count) { showStatus('error', '내보낼 고정 일정이 없어요.', '요일과 시작·끝이 정해진 고정 일정만 내보낼 수 있어요.'); return; }
+    try {
+      const name = 'routinemaker-fixed-' + C.dayKey(new Date()) + '.ics';
+      downloadIcs(res.text, name);
+      showStatus('info', '고정 일정 ' + res.count + '개를 캘린더 파일로 내보냈어요.', name + ' · 캘린더 앱의 가져오기에서 이 파일을 고르면 돼요.' + (res.skipped ? ' 요일이 없는 일정 ' + res.skipped + '개는 뺐어요.' : ''));
+    } catch (e) {
+      showStatus('error', '파일을 만들지 못했어요.', '브라우저가 다운로드를 막고 있을 수 있어요. 다른 브라우저에서 다시 시도해 주세요.');
     }
   }
 
@@ -2038,7 +2066,7 @@
     const MAX = 40;
     tt.rows = res.blocks.slice(0, MAX).map((b) => {
       const dup = state.blocks.some((x) => x.name === b.name && x.start === b.start && x.end === b.end && b.days.every((d) => x.days.includes(d)));
-      return { on: !dup, dup, name: b.name, kind: '수업', days: b.days.slice(), start: b.start, end: b.end, err: '' };
+      return { on: !dup, dup, name: b.name, kind: KIND_ORDER.includes(b.kind) ? b.kind : '수업', kindKnown: KIND_ORDER.includes(b.kind), days: b.days.slice(), start: b.start, end: b.end, err: '' };
     });
     tt.note = (skipText ? '건너뛴 것: ' + skipText + '. ' : '') + (res.blocks.length > MAX ? '앞의 ' + MAX + '개만 보여요. ' : '');
     tt.stage = 'review'; tt.msg = '';
@@ -2110,7 +2138,7 @@
     put(
       h('div', { class: 'tt-top' }, preview, h('div', null,
         tt.mode === 'ics'
-          ? h('p', { class: 'sub' }, '매주 반복되는 일정 ' + tt.rows.length + '개를 찾았어요. 종류는 모두 ‘수업’으로 넣어 두었으니, 통학·알바·기타는 바꿔 주세요. 넣지 않을 일정은 체크를 꺼 주세요.')
+          ? h('p', { class: 'sub' }, '매주 반복되는 일정 ' + tt.rows.length + '개를 찾았어요. ' + (tt.rows.every((r) => r.kindKnown) ? '루틴메이커에서 내보낸 파일이라 종류도 그대로 넣었어요. ' : '종류를 모르는 일정은 ‘수업’으로 넣어 두었으니, 통학·알바·기타는 바꿔 주세요. ') + '넣지 않을 일정은 체크를 꺼 주세요.')
           : h('p', { class: 'sub' }, '읽은 일정 ' + tt.rows.length + '개예요. 끝 시각은 칸 높이로 짐작한 값이라 틀릴 수 있어요. 사진과 비교해서 고친 뒤에 넣어 주세요.'),
         tt.note ? h('p', { class: 'sub' }, tt.note) : null,
         h('p', { class: 'sub' }, '이미 있는 일정은 체크가 꺼져 있어요.'))),
@@ -3803,12 +3831,7 @@
       }
       try {
         const name = 'routinemaker-routines-' + C.dayKey(new Date()) + '.ics';
-        const url = URL.createObjectURL(new Blob([res.text], { type: 'text/calendar' }));
-        const a = h('a', { href: url, download: name });
-        document.body.append(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        downloadIcs(res.text, name);
         showStatus('info', '루틴 ' + res.count + '개를 캘린더 파일로 내보냈어요.', name + ' · 캘린더 앱의 가져오기에서 이 파일을 고르면 돼요.' + (skipN ? ' 시각이 없는 루틴 ' + skipN + '개는 뺐어요.' : ''));
       } catch (e) {
         showStatus('error', '파일을 만들지 못했어요.', '브라우저가 다운로드를 막고 있을 수 있어요. 다른 브라우저에서 다시 시도해 주세요.');

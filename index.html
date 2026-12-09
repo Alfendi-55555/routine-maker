@@ -7,12 +7,12 @@
 <title>루틴메이커</title>
 <meta name="description" content="실제로 걸리는 시간을 재서, 고정 일정 사이 빈 시간에 지킬 수 있는 루틴을 세우는 웹앱">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=b2-37">
-<link rel="stylesheet" href="theme.css?v=b2-37">
-<script defer src="js/calc.js?v=b2-37"></script>
-<script defer src="js/store.js?v=b2-37"></script>
-<script defer src="js/sample.js?v=b2-37"></script>
-<script defer src="js/app.js?v=b2-37"></script>
+<link rel="stylesheet" href="style.css?v=b2-40">
+<link rel="stylesheet" href="theme.css?v=b2-40">
+<script defer src="js/calc.js?v=b2-40"></script>
+<script defer src="js/store.js?v=b2-40"></script>
+<script defer src="js/sample.js?v=b2-40"></script>
+<script defer src="js/app.js?v=b2-40"></script>
 </head>
 <body>
 <a class="skip" href="#main" id="skipLink">본문으로 건너뛰기 (메뉴 지나가기)</a>
@@ -578,6 +578,7 @@
     <h2 id="blocksTitle">고정 일정 편집</h2>
     <div class="row"><span class="sub" id="blocksCount"></span><button type="button" class="btn ghost small" id="blocksClose">닫기</button></div>
   </div>
+  <div id="blocksStatus" class="status" role="status" aria-live="polite"></div>
   <div class="blocks-body">
     <div class="blocks-list" id="blocksList"></div>
     <div class="blocks-form" id="blocksFormHost"></div>

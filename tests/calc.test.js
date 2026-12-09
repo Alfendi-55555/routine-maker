@@ -841,6 +841,26 @@ test('루틴을 캘린더 파일로: 요일·시각이 정해진 시각 루틴�
   assert.equal(Calc.buildIcs([], now, 0).count, 0);
 });
 
+test('고정 일정을 캘린더 파일로 내보내고 다시 넣으면 같은 일정이 된다', () => {
+  const blocks = [
+    { id: 'b1', name: '자료구조, 실습', kind: '수업', days: [1, 3], start: '10:30', end: '11:45' },
+    { id: 'b2', name: '카페 알바', kind: '알바', days: [5, 6], start: '14:00', end: '19:00' },
+    { id: 'b3', name: '요일 없음', kind: '기타', days: [], start: '09:00', end: '10:00' }
+  ];
+  const now = new Date(2026, 11, 9, 9, 0); // 수요일
+  const res = Calc.buildBlocksIcs(blocks, now);
+  assert.equal(res.count, 2);
+  assert.equal(res.skipped, 1);
+  assert.match(res.text, /DTSTART:20261209T103000\r\nDTEND:20261209T114500/, '오늘(수)부터 가장 가까운 요일');
+  assert.match(res.text, /DESCRIPTION:루틴메이커에서 내보낸 고정 일정 · 알바/);
+  assert.ok(res.text.split('\r\n').every((l) => Buffer.byteLength(l, 'utf8') <= 75), '한 줄 75바이트 이하');
+  assert.deepEqual(Calc.parseIcs(res.text, now).blocks, [
+    { name: '자료구조, 실습', days: [1, 3], start: '10:30', end: '11:45', kind: '수업' },
+    { name: '카페 알바', days: [5, 6], start: '14:00', end: '19:00', kind: '알바' }
+  ], '종류도 그대로 돌아온다');
+  assert.equal(Calc.buildBlocksIcs([], now).count, 0);
+});
+
 test('카테고리 이름 바꾸기·합치기: 해당 카테고리만 바뀌고 원본은 그대로, 숨긴 목록 저장소 검사', () => {
   const data = {
     routines: [{ id: 'r1', category: '공부' }, { id: 'r2', category: '생활' }],

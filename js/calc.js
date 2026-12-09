@@ -891,6 +891,9 @@
       if (!days.length) { skipped.other++; return; }
       var title = ev.SUMMARY ? icsUnescape(ev.SUMMARY.value) : '';
       var item = { name: (title || '이름 없는 일정').slice(0, 50), days: days, start: fmtHM(startMin), end: fmtHM(startMin + len) };
+      // 루틴메이커가 내보낸 파일이면 종류(수업·통학·알바·기타)가 CATEGORIES에 있다
+      var cat = ev.CATEGORIES ? icsUnescape(ev.CATEGORIES.value).split(',')[0].trim() : '';
+      if (BLOCK_KIND_NAMES.indexOf(cat) !== -1) item.kind = cat;
       var key = item.name + '|' + item.start + '|' + item.end + '|' + days.slice().sort().join(',');
       if (seen[key]) return;
       seen[key] = true;
@@ -952,6 +955,37 @@
     return { text: lines.map(icsFold).join('\r\n') + '\r\n', count: count, skipped: skipped };
   }
 
+  /* 고정 일정을 캘린더 파일로: 매주 반복 일정(요일·시작·끝 그대로).
+   * '캘린더 파일로 넣기'(parseIcs)로 다시 읽으면 같은 일정이 된다.
+   * 공휴일에 쉬는 설정은 파일에 담을 수 없다. */
+  var BLOCK_KIND_NAMES = ['수업', '통학', '알바', '기타'];
+  function buildBlocksIcs(blocks, now) {
+    var at = now ? new Date(now) : new Date();
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Routinemaker//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:루틴메이커 고정 일정'];
+    var count = 0, skipped = 0;
+    blocks.forEach(function (b) {
+      var s = toMin(b.start), e = toMin(b.end);
+      if (!Array.isArray(b.days) || !b.days.length || isNaN(s) || isNaN(e) || e <= s) { skipped++; return; }
+      var start = startOfDay(at);
+      for (var k = 0; k < 7 && b.days.indexOf(start.getDay()) === -1; k++) start = addDays(start, 1);
+      var ymd = start.getFullYear() + pad(start.getMonth() + 1) + pad(start.getDate()) + 'T';
+      var hm = function (m) { return pad(Math.floor(m / 60)) + pad(m % 60) + '00'; };
+      lines.push('BEGIN:VEVENT',
+        'UID:' + b.id + '@routinemaker-block',
+        'DTSTAMP:' + icsStamp(at),
+        'DTSTART:' + ymd + hm(s),
+        'DTEND:' + ymd + hm(e),
+        'RRULE:FREQ=WEEKLY;BYDAY=' + b.days.slice().sort(function (x, y) { return x - y; }).map(function (d) { return ICS_CODES[d]; }).join(','),
+        'SUMMARY:' + icsEscape(b.name),
+        'CATEGORIES:' + icsEscape(b.kind || '기타'),
+        'DESCRIPTION:' + icsEscape('루틴메이커에서 내보낸 고정 일정 · ' + (b.kind || '기타')),
+        'END:VEVENT');
+      count++;
+    });
+    lines.push('END:VCALENDAR');
+    return { text: lines.map(icsFold).join('\r\n') + '\r\n', count: count, skipped: skipped };
+  }
+
   // ---------- 카테고리 관리 ----------
   /* 카테고리마다 쓰는 루틴 수·기록 수 */
   function categoryUsage(routines, records) {
@@ -995,7 +1029,7 @@
     actualMinutes: actualMinutes, delayMinutes: delayMinutes, compareHalves: compareHalves,
     observeDuration: observeDuration, observeDelay: observeDelay, durationSentence: durationSentence, delaySentence: delaySentence,
     checkName: checkName, checkCategory: checkCategory, checkMinutes: checkMinutes, checkAmount: checkAmount,
-    checkUnit: checkUnit, checkTimeRange: checkTimeRange, checkAnchorFits: checkAnchorFits, parseIcs: parseIcs, buildIcs: buildIcs, categoryUsage: categoryUsage, renameCategory: renameCategory
+    checkUnit: checkUnit, checkTimeRange: checkTimeRange, checkAnchorFits: checkAnchorFits, parseIcs: parseIcs, buildIcs: buildIcs, buildBlocksIcs: buildBlocksIcs, categoryUsage: categoryUsage, renameCategory: renameCategory
   };
 
   if (typeof module === 'object' && module.exports) module.exports = Calc;
