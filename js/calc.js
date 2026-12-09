@@ -899,6 +899,82 @@
     return { blocks: out, skipped: skipped };
   }
 
+  /* 루틴을 캘린더 파일(.ics)로: 요일이 정해진 시각 루틴만 매주 반복 일정으로 내보낸다.
+   * 상황 루틴·아무 때나 루틴·주 몇 번 루틴은 시각이나 요일이 없어 빼고 개수만 센다.
+   * 시각은 시간대 없는 "그 기기 시각"으로 적는다 (가져가는 캘린더의 시간대를 따름).
+   * shift: 하루 끝이 자정을 넘을 때 그 전 새벽 시각(예: 00:30)은 다음 날 달력 요일로 옮긴다 */
+  var ICS_CODES = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  function icsEscape(v) { return String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  /* 한 줄이 75바이트(UTF-8)를 넘으면 접는다: 다음 줄은 공백 한 칸으로 시작 */
+  function icsFold(line) {
+    var out = [], cur = '', bytes = 0;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i], c = ch.charCodeAt(0);
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < line.length) { ch += line[++i]; }
+      var b = c < 0x80 ? 1 : c < 0x800 ? 2 : (c >= 0xD800 && c <= 0xDBFF) ? 4 : 3;
+      if (bytes + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; bytes = 0; }
+      cur += ch; bytes += b;
+    }
+    out.push(cur);
+    return out.join('\r\n ');
+  }
+  function icsStamp(d) {
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z';
+  }
+  function buildIcs(routines, now, shift) {
+    var at = now ? new Date(now) : new Date();
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Routinemaker//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:루틴메이커 루틴'];
+    var count = 0, skipped = { noTime: 0, noDays: 0 };
+    routines.forEach(function (r) {
+      if (!r.anchor || r.anchor.type !== 'time') { skipped.noTime++; return; }
+      if (!Array.isArray(r.days) || !r.days.length) { skipped.noDays++; return; }
+      var t = toMin(r.anchor.time);
+      if (isNaN(t)) { skipped.noTime++; return; }
+      var next = t < (shift || 0) ? 1 : 0; // 앱 안의 하루 끝 쪽 새벽 시각: 달력에서는 다음 날
+      var days = r.days.map(function (d) { return (d + next) % 7; });
+      // 시작일: 오늘부터 가장 가까운, 그 요일 중 하나
+      var start = startOfDay(at);
+      for (var k = 0; k < 7 && days.indexOf(start.getDay()) === -1; k++) start = addDays(start, 1);
+      var ds = start.getFullYear() + pad(start.getMonth() + 1) + pad(start.getDate()) + 'T' + pad(Math.floor(t / 60)) + pad(t % 60) + '00';
+      var desc = '루틴메이커에서 내보낸 루틴 · 기본 ' + r.baseMin + '분 · 최소 ' + r.minMin + '분';
+      lines.push('BEGIN:VEVENT',
+        'UID:' + r.id + '@routinemaker',
+        'DTSTAMP:' + icsStamp(at),
+        'DTSTART:' + ds,
+        'DURATION:PT' + r.baseMin + 'M',
+        'RRULE:FREQ=WEEKLY;BYDAY=' + days.slice().sort(function (a, b) { return a - b; }).map(function (d) { return ICS_CODES[d]; }).join(','),
+        'SUMMARY:' + icsEscape(r.name),
+        'DESCRIPTION:' + icsEscape(desc),
+        'END:VEVENT');
+      count++;
+    });
+    lines.push('END:VCALENDAR');
+    return { text: lines.map(icsFold).join('\r\n') + '\r\n', count: count, skipped: skipped };
+  }
+
+  // ---------- 카테고리 관리 ----------
+  /* 카테고리마다 쓰는 루틴 수·기록 수 */
+  function categoryUsage(routines, records) {
+    var m = {};
+    var get = function (c) { return m[c] || (m[c] = { routines: 0, records: 0 }); };
+    routines.forEach(function (r) { get(r.category).routines++; });
+    records.forEach(function (r) { get(r.category).records++; });
+    return m;
+  }
+  /* from 카테고리를 to로: 루틴·기록·진행 중인 일 모두. to가 이미 있으면 합쳐진다.
+   * 원래 데이터는 건드리지 않고 바뀐 사본과 바꾼 개수를 돌려준다 */
+  function renameCategory(data, from, to) {
+    var name = String(to == null ? '' : to).trim();
+    var n = { routines: 0, records: 0 };
+    var swap = function (x, key) { if (x.category !== from) return x; n[key]++; return Object.assign({}, x, { category: name }); };
+    return {
+      routines: data.routines.map(function (r) { return swap(r, 'routines'); }),
+      records: data.records.map(function (r) { return swap(r, 'records'); }),
+      active: data.active && data.active.category === from ? Object.assign({}, data.active, { category: name }) : data.active,
+      changed: n
+    };
+  }
+
   var Calc = {
     MIN_GAP: MIN_GAP, CALIBRATE_FROM: CALIBRATE_FROM, OBSERVE_FROM: OBSERVE_FROM, MAX_DELAY: MAX_DELAY, DAY_NAMES: DAY_NAMES,
     RECENT: RECENT, pad: pad, toMin: toMin, fmtHM: fmtHM, fmtDuration: fmtDuration, round1: round1, round5: round5, median: median,
@@ -919,7 +995,7 @@
     actualMinutes: actualMinutes, delayMinutes: delayMinutes, compareHalves: compareHalves,
     observeDuration: observeDuration, observeDelay: observeDelay, durationSentence: durationSentence, delaySentence: delaySentence,
     checkName: checkName, checkCategory: checkCategory, checkMinutes: checkMinutes, checkAmount: checkAmount,
-    checkUnit: checkUnit, checkTimeRange: checkTimeRange, checkAnchorFits: checkAnchorFits, parseIcs: parseIcs
+    checkUnit: checkUnit, checkTimeRange: checkTimeRange, checkAnchorFits: checkAnchorFits, parseIcs: parseIcs, buildIcs: buildIcs, categoryUsage: categoryUsage, renameCategory: renameCategory
   };
 
   if (typeof module === 'object' && module.exports) module.exports = Calc;

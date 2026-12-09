@@ -44,6 +44,8 @@
     if (s.showIntro != null && typeof s.showIntro !== 'boolean') return false;
     // 캘린더 주 보기를 넓게 볼지 (없으면 촘촘히)
     if (s.calRoomy != null && typeof s.calRoomy !== 'boolean') return false;
+    // 칩·자동완성에서 숨긴 카테고리 이름 (없어도 됨)
+    if (s.hiddenCategories != null && !(Array.isArray(s.hiddenCategories) && s.hiddenCategories.length <= 50 && s.hiddenCategories.every(function (c) { return isStr(c, 20); }))) return false;
     return Number.isInteger(s.bufferMin) && s.bufferMin >= 0 && s.bufferMin <= 30;
   }
   function validBlock(b) {

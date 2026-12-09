@@ -116,6 +116,13 @@
     return n;
   }
   /* 받침에 맞는 조사: josa('집 정리', '은', '는') → '는'. 받침을 알 수 없으면 '은(는)' */
+  /* (으)로: 받침이 없거나 ㄹ 받침이면 '로' */
+  function ro(word) {
+    const c = String(word).replace(/[^가-힣]/g, '').slice(-1);
+    if (!c) return '(으)로';
+    const t = (c.charCodeAt(0) - 0xac00) % 28;
+    return t === 0 || t === 8 ? '로' : '으로';
+  }
   function josa(word, withB, without) {
     const c = String(word).replace(/[^가-힣0-9]/g, '').slice(-1);
     if (!c) return withB + '(' + without + ')';
@@ -177,7 +184,8 @@
     if (sd && sd.open) {
       const box = $('settingsStatus');
       box.className = 'status ' + kind;
-      box.replaceChildren(...[h('strong', null, title), body ? h('span', null, body) : null].filter(Boolean));
+      box.replaceChildren(...[h('strong', null, title), body ? h('span', null, body) : null,
+        action ? h('span', null, h('button', { type: 'button', class: 'btn small', onclick: action.onclick }, action.label)) : null].filter(Boolean));
     }
     const el = $('status');
     clearTimeout(statusTimer);
@@ -743,7 +751,8 @@
     state.routines.forEach((r) => n.set(r.category, (n.get(r.category) || 0) + 1));
     state.records.forEach((r) => n.set(r.category, (n.get(r.category) || 0) + 1));
     const used = [...n.keys()].filter(Boolean).sort((a, b) => n.get(b) - n.get(a));
-    return [...new Set([...used, ...BASE_CATEGORIES])];
+    const hidden = state.settings.hiddenCategories || [];
+    return [...new Set([...used, ...BASE_CATEGORIES.filter((c) => !hidden.includes(c))])];
   }
   function renderCategories() {
     const names = categoryNames();
@@ -762,6 +771,101 @@
       }));
       syncCatChips(inputId);
     });
+    renderCategorySettings();
+  }
+
+  /* 설정 › 카테고리: 쓰임새, 이름 바꾸기(이미 있는 이름이면 합치기), 안 쓰는 기본 카테고리 숨기기 */
+  function renderCategorySettings() {
+    const box = $('catSetList');
+    if (!box) return;
+    // 이름을 고치는 중이면 다시 그리지 않는다 (적던 글자가 사라지지 않게)
+    const ae = document.activeElement;
+    if (ae && ae.tagName === 'INPUT' && box.contains(ae)) return;
+    const usage = C.categoryUsage(state.routines, state.records);
+    const hidden = state.settings.hiddenCategories || [];
+    const used = Object.keys(usage).sort((a, b) => (usage[b].routines + usage[b].records) - (usage[a].routines + usage[a].records));
+    const unusedBase = BASE_CATEGORIES.filter((c) => !usage[c] && !hidden.includes(c));
+    const useText = (c) => usage[c] ? '기록 ' + usage[c].records + '개 · 루틴 ' + usage[c].routines + '개' : '기본 · 아직 안 씀';
+    const rows = used.concat(unusedBase).map((c) => {
+      const li = h('li', { class: 'cat-row' });
+      const show = () => {
+        li.replaceChildren(
+          h('div', { class: 'cat-main' }, h('b', null, c), h('span', { class: 'sub' }, useText(c))),
+          usage[c]
+            ? h('button', { type: 'button', class: 'btn small', 'aria-label': q(c) + ' 이름 바꾸기', onclick: edit }, '이름 바꾸기')
+            : h('button', { type: 'button', class: 'btn small ghost', 'aria-label': q(c) + ' 목록에서 숨기기', onclick: () => hideCategory(c) }, '목록에서 숨기기'));
+      };
+      const edit = () => {
+        const id = 'catRename-' + used.indexOf(c);
+        const input = h('input', { type: 'text', id, value: c, maxlength: '20', autocomplete: 'off', list: 'categoryList', 'aria-describedby': id + '-err' });
+        const err = h('p', { class: 'err', id: id + '-err' });
+        const save = async () => {
+          const to = input.value.trim();
+          const msg = !to ? '새 이름을 적어 주세요' : C.checkCategory(to);
+          if (msg) { err.textContent = msg; input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+          if (to === c) { renderCategorySettings(); return; }
+          await applyRename(c, to);
+        };
+        input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save(); } if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); renderCategorySettings(); focusCatRow(c); } });
+        li.replaceChildren(h('div', { class: 'cat-edit' },
+          h('label', { for: id, class: 'sub' }, q(c) + '의 새 이름'), input, err,
+          h('div', { class: 'row' },
+            h('button', { type: 'button', class: 'btn small primary', onclick: save }, '바꾸기'),
+            h('button', { type: 'button', class: 'btn small ghost', onclick: () => { renderCategorySettings(); focusCatRow(c); } }, '취소'))));
+        input.focus();
+        input.select();
+      };
+      li.dataset.cat = c;
+      show();
+      return li;
+    });
+    box.replaceChildren(...rows);
+    const hid = $('catHidden');
+    hid.replaceChildren(...(hidden.length ? [
+      '숨긴 카테고리: ' + hidden.join(', ') + ' ',
+      h('button', { type: 'button', class: 'btn small ghost', onclick: () => { state.settings = Object.assign({}, state.settings, { hiddenCategories: [] }); if (commit()) showStatus('info', '숨긴 카테고리를 다시 보이게 했어요.'); renderCategories(); } }, '다시 보이기')] : []));
+  }
+  function focusCatRow(c) {
+    const li = [...document.querySelectorAll('#catSetList .cat-row')].find((x) => x.dataset.cat === c);
+    const b = li && li.querySelector('button');
+    if (b) b.focus();
+  }
+  function hideCategory(c) {
+    const hidden = (state.settings.hiddenCategories || []).filter((x) => x !== c).concat(c);
+    state.settings = Object.assign({}, state.settings, { hiddenCategories: hidden });
+    if (commit()) showStatus('info', q(c) + josa(c, '을', '를') + ' 목록에서 숨겼어요.', '카테고리 칩과 자동완성에 나오지 않아요. 설정 › 카테고리에서 다시 보이게 할 수 있어요.');
+    renderCategories();
+    const first = document.querySelector('#catSetList button'); if (first) first.focus();
+  }
+  async function applyRename(from, to) {
+    const usage = C.categoryUsage(state.routines, state.records);
+    const merge = !!usage[to];
+    if (merge) {
+      const u = usage[from], v = usage[to];
+      const ok = await ask(q(from) + josa(from, '을', '를') + ' ' + q(to) + '에 합칠까요?',
+        q(from) + '(기록 ' + u.records + '개 · 루틴 ' + u.routines + '개)' + josa(from, '과', '와') + ' ' + q(to) + '(기록 ' + v.records + '개 · 루틴 ' + v.routines + '개)' + josa(to, '을', '를') + ' 하나로 합쳐요. 다른 활동의 예상 보정과 돌아보기의 카테고리별 배율이 합친 기록으로 다시 계산돼요. 바로 다음 안내에서 한 번 되돌릴 수 있고, 그 뒤에는 다시 나눌 수 없어요.',
+        [{ label: '합치기', value: true, primary: true }, { label: '취소', value: false, ghost: true }]);
+      if (!ok) return;
+    }
+    if (document.activeElement) document.activeElement.blur();
+    const before = { routines: state.routines, records: state.records, active: state.active, settings: state.settings };
+    const res = C.renameCategory(state, from, to);
+    state.routines = res.routines;
+    state.records = res.records;
+    state.active = res.active;
+    // 새 이름이 숨긴 기본 카테고리였다면 다시 보이게
+    if ((state.settings.hiddenCategories || []).includes(to)) state.settings = Object.assign({}, state.settings, { hiddenCategories: state.settings.hiddenCategories.filter((x) => x !== to) });
+    if (!commit()) return;
+    renderAll();
+    showStatus('info', q(from) + josa(from, '을', '를') + ' ' + q(to) + (merge ? '에 합쳤어요.' : ro(to) + ' 바꿨어요.'),
+      '기록 ' + res.changed.records + '개 · 루틴 ' + res.changed.routines + '개가 바뀌었어요.',
+      { label: '되돌리기', onclick: () => {
+        Object.assign(state, before);
+        if (commit()) showStatus('info', '카테고리 이름을 되돌렸어요.');
+        renderAll();
+        focusCatRow(from);
+      } });
+    focusCatRow(to);
   }
   function syncCatChips(inputId) {
     const box = $(inputId === 'tCategory' ? 'tCatChips' : 'rCatChips');
@@ -1573,8 +1677,42 @@
     return form;
   }
 
-  function onStartRoutine(r) {
+  /* 짧게 묻는 창: choices [{ label, value, primary }] 중 고른 value (Esc·바깥 누르면 null) */
+  function ask(title, text, choices) {
+    return new Promise((resolve) => {
+      const dlg = $('askDialog');
+      const back = document.activeElement;
+      $('askTitle').textContent = title;
+      $('askText').textContent = text;
+      let done = false;
+      const end = (v) => {
+        if (done) return;
+        done = true;
+        if (dlg.open) dlg.close();
+        if (back && document.contains(back)) back.focus();
+        resolve(v);
+      };
+      $('askButtons').replaceChildren(...choices.map((c) => h('button', { type: 'button', class: 'btn' + (c.primary ? ' primary' : c.ghost ? ' ghost' : ''), onclick: () => end(c.value) }, c.label)));
+      dlg.onclose = () => end(null);
+      dlg.onclick = (ev) => { if (ev.target === dlg) end(null); };
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      const first = $('askButtons').querySelector('button'); if (first) first.focus();
+    });
+  }
+
+  async function onStartRoutine(r) {
     if (state.active) { blockedByActive(); return; }
+    // 내가 알려 주는 상황 루틴을 상황 없이 시작하면, 상황도 같이 기록할지 한 번 묻는다
+    // (상황 루틴은 '상황이 생긴 날 중 한 날'로 세서, 상황 없이 한 날은 이번 주 달성에 들어가지 않음)
+    if (r.anchor && r.anchor.type === 'situation' && !todayEvents(r.anchor.label, nowL()).length) {
+      const label = r.anchor.label;
+      const pick = await ask(q(label) + ' 상황도 같이 기록할까요?',
+        '오늘은 아직 ' + q(label) + ' 상황을 누르지 않았어요. 상황 루틴은 상황이 생긴 날 중 실천한 날로 세요. 같이 기록하면 오늘 한 것이 ‘이번 주 상황 N번 중 M번’에 들어가요.',
+        [{ label: '상황 기록하고 시작', value: 'record', primary: true }, { label: '상황 없이 시작', value: 'plain' }, { label: '취소', value: null, ghost: true }]);
+      if (!pick) return;
+      if (state.active) { blockedByActive(); return; }
+      if (pick === 'record') { state.events = (state.events || []).concat({ id: uid('e'), label, at: new Date().toISOString() }); commit(); renderToday(); }
+    }
     if (r.measure.type === 'none') { openPanel(r.id, 'start'); return; }
     startRoutine(r, r.baseMin);
   }
@@ -3643,6 +3781,35 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         showStatus('info', '기록을 파일로 내보냈어요.', name + ' · 다운로드 폴더를 확인해 주세요.');
+      } catch (e) {
+        showStatus('error', '파일을 만들지 못했어요.', '브라우저가 다운로드를 막고 있을 수 있어요. 다른 브라우저에서 다시 시도해 주세요.');
+      }
+    });
+
+    // 설정의 긴 설명은 ? 를 눌러 펼친다
+    document.querySelectorAll('.sec-help').forEach((b) => b.addEventListener('click', () => {
+      const t = $(b.getAttribute('aria-controls'));
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      b.setAttribute('aria-label', b.getAttribute('aria-label').replace(open ? /보기$/ : /접기$/, open ? '접기' : '보기'));
+      if (t) t.hidden = !open;
+    }));
+    $('btnIcsExport').addEventListener('click', () => {
+      const res = C.buildIcs(state.routines, new Date(), shift());
+      const sk = res.skipped, skipN = sk.noTime + sk.noDays;
+      if (!res.count) {
+        showStatus('error', '내보낼 루틴이 없어요.', state.routines.length ? '요일과 시각이 정해진 시각 루틴만 내보낼 수 있어요. 지금 루틴 ' + state.routines.length + '개는 상황·아무 때나·주 몇 번 루틴이에요.' : '먼저 루틴을 만들어 주세요.');
+        return;
+      }
+      try {
+        const name = 'routinemaker-routines-' + C.dayKey(new Date()) + '.ics';
+        const url = URL.createObjectURL(new Blob([res.text], { type: 'text/calendar' }));
+        const a = h('a', { href: url, download: name });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showStatus('info', '루틴 ' + res.count + '개를 캘린더 파일로 내보냈어요.', name + ' · 캘린더 앱의 가져오기에서 이 파일을 고르면 돼요.' + (skipN ? ' 시각이 없는 루틴 ' + skipN + '개는 뺐어요.' : ''));
       } catch (e) {
         showStatus('error', '파일을 만들지 못했어요.', '브라우저가 다운로드를 막고 있을 수 있어요. 다른 브라우저에서 다시 시도해 주세요.');
       }

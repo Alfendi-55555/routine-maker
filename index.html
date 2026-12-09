@@ -7,12 +7,12 @@
 <title>루틴메이커</title>
 <meta name="description" content="실제로 걸리는 시간을 재서, 고정 일정 사이 빈 시간에 지킬 수 있는 루틴을 세우는 웹앱">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=b2-30">
-<link rel="stylesheet" href="theme.css?v=b2-30">
-<script defer src="js/calc.js?v=b2-30"></script>
-<script defer src="js/store.js?v=b2-30"></script>
-<script defer src="js/sample.js?v=b2-30"></script>
-<script defer src="js/app.js?v=b2-30"></script>
+<link rel="stylesheet" href="style.css?v=b2-36">
+<link rel="stylesheet" href="theme.css?v=b2-36">
+<script defer src="js/calc.js?v=b2-36"></script>
+<script defer src="js/store.js?v=b2-36"></script>
+<script defer src="js/sample.js?v=b2-36"></script>
+<script defer src="js/app.js?v=b2-36"></script>
 </head>
 <body>
 <a class="skip" href="#main" id="skipLink">본문으로 건너뛰기 (메뉴 지나가기)</a>
@@ -447,6 +447,12 @@
           <p class="hint" id="introNote" role="status">화면을 누르거나 Enter·Esc로 바로 건너뛸 수 있어요.</p>
         </fieldset>
       </section>
+      <section class="set-sec" aria-labelledby="catSetH">
+        <h2 id="catSetH">카테고리</h2>
+        <p class="hint" id="catSetHint">같은 일을 두 이름으로 적었다면 이름을 바꿔 하나로 합칠 수 있어요. 카테고리가 같은 기록끼리 예상을 보정하므로, 합치면 보정도 합친 기록으로 다시 계산돼요. 쓰지 않는 기본 카테고리는 목록에서 숨길 수 있어요.</p>
+        <ul class="plain cat-set" id="catSetList"></ul>
+        <p class="hint" id="catHidden"></p>
+      </section>
       <section class="set-sec" aria-labelledby="holidayH">
         <h2 id="holidayH">공휴일 설정</h2>
         <form id="holidayForm" novalidate>
@@ -464,13 +470,20 @@
         </form>
       </section>
       <section class="set-sec" aria-labelledby="dataH">
-        <h2 id="dataH">기록 관리</h2>
-        <p class="sub">기록은 이 브라우저에만 저장되고 어디에도 보내지 않아요. (‘AI 추천받기’를 누르면 그 할 일의 이름과 카테고리가, ‘시간표 사진으로 넣기’를 하면 고른 사진 한 장이 AI로 가요. 서버에는 저장하지 않아요.) 기기를 바꾸거나 브라우저 데이터를 지우기 전에 내보내 두세요.</p>
+        <h2 id="dataH" class="with-help">기록 관리<button type="button" class="help-btn sec-help" aria-expanded="false" aria-controls="dataHelp" aria-label="기록 관리 설명 보기"><svg class="i" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button></h2>
+        <p class="sub">기록은 이 브라우저에만 저장돼요.</p>
+        <p class="hint sec-help-text" id="dataHelp" hidden>어디에도 보내지 않아요. (‘AI 추천받기’를 누르면 그 할 일의 이름과 카테고리가, ‘시간표 사진으로 넣기’를 하면 고른 사진 한 장이 AI로 가요. 서버에는 저장하지 않아요. 캘린더 파일은 브라우저에서만 읽어요.) 기기를 바꾸거나 브라우저 데이터를 지우기 전에 내보내 두세요.</p>
         <div class="row">
           <button type="button" class="btn" id="btnExport">내보내기 (JSON 파일)</button>
           <button type="button" class="btn" id="btnImport">가져오기</button>
           <input type="file" id="fileImport" accept="application/json,.json" hidden>
           <button type="button" class="btn danger" id="btnClear">전체 삭제</button>
+        </div>
+        <div class="ics-out">
+          <h3 id="icsOutH" class="with-help">캘린더 앱에서 루틴 보기<button type="button" class="help-btn sec-help" aria-expanded="false" aria-controls="icsOutHint" aria-label="캘린더 앱에서 루틴 보기 설명 보기"><svg class="i" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></button></h3>
+          <p class="sub">요일·시각이 정해진 루틴을 캘린더 앱용 파일로 내보내요.</p>
+          <p class="hint sec-help-text" id="icsOutHint" hidden>예: 월·수·금 22시 루틴은 캘린더 파일(.ics)에 매주 반복 일정으로 담겨요. 구글 캘린더 같은 캘린더 앱의 가져오기에서 이 파일을 고르면 돼요. 상황 루틴·아무 때나 루틴·주 몇 번 루틴은 시각이 없어 빠져요. 내보낸 뒤 루틴을 바꿔도 캘린더 앱에는 자동으로 반영되지 않아요.</p>
+          <div class="row"><button type="button" class="btn" id="btnIcsExport">루틴을 캘린더 파일로 내보내기</button></div>
         </div>
         <div class="confirm" id="importConfirm" hidden>
           <p id="importConfirmText"></p>
@@ -577,6 +590,12 @@
     <button type="button" class="btn ghost small" id="ttClose">닫기</button>
   </div>
   <div id="ttBody" class="tt-body"></div>
+</dialog>
+<!-- 짧게 묻기: 제목·설명·선택 버튼 (Esc나 바깥은 취소) -->
+<dialog id="askDialog" class="dialog ask-dialog" aria-labelledby="askTitle" aria-describedby="askText">
+  <h2 id="askTitle"></h2>
+  <p id="askText" class="sub"></p>
+  <div class="row" id="askButtons"></div>
 </dialog>
 <dialog id="editDialog" class="dialog" aria-labelledby="editDialogTitle">
   <div class="dialog-head">

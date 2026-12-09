@@ -815,3 +815,50 @@ test('캘린더 파일(.ics): 매주 반복 일정만 고정 일정 후보로, �
   assert.deepEqual(res.skipped, { once: 1, allDay: 1, overnight: 1, other: 1, ended: 1 });
   assert.deepEqual(Calc.parseIcs('아무 글', new Date()).blocks, []);
 });
+
+test('루틴을 캘린더 파일로: 요일·시각이 정해진 시각 루틴만, 다시 읽으면 같은 일정', () => {
+  const base = { category: '공부', baseMin: 30, minMin: 10, measure: { type: 'none' }, createdAt: new Date(2026, 10, 1).toISOString() };
+  const routines = [
+    Object.assign({ id: 'r1', name: '영어 단어, 100개', anchor: { type: 'time', time: '22:00' }, days: [1, 3, 5] }, base),
+    Object.assign({ id: 'r2', name: '스트레칭', anchor: { type: 'time', time: '07:30' }, perWeek: 3 }, base),
+    Object.assign({ id: 'r3', name: '집 정리', anchor: { type: 'situation', label: '집 도착' } }, base),
+    Object.assign({ id: 'r4', name: '독서', anchor: null, perWeek: 2 }, base),
+    Object.assign({ id: 'r5', name: '야간 복습', anchor: { type: 'time', time: '00:30' }, days: [6] }, base)
+  ];
+  const now = new Date(2026, 11, 9, 9, 0); // 수요일
+  const res = Calc.buildIcs(routines, now, 120); // 하루 끝 02:00
+  assert.equal(res.count, 2);
+  assert.deepEqual(res.skipped, { noTime: 2, noDays: 1 });
+  assert.match(res.text, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(res.text, /SUMMARY:영어 단어\\, 100개/);
+  assert.ok(res.text.split('\r\n').every((l) => Buffer.byteLength(l, 'utf8') <= 75), '한 줄 75바이트 이하');
+  const back = Calc.parseIcs(res.text, now).blocks;
+  assert.deepEqual(back, [
+    { name: '영어 단어, 100개', days: [1, 3, 5], start: '22:00', end: '22:30' },
+    { name: '야간 복습', days: [0], start: '00:30', end: '01:00' }  // 토요일 밤의 00:30 → 달력에서는 일요일
+  ]);
+  assert.match(res.text, /DTSTART:20261209T220000/, '오늘(수)부터 가장 가까운 요일');
+  assert.equal(Calc.buildIcs([], now, 0).count, 0);
+});
+
+test('카테고리 이름 바꾸기·합치기: 해당 카테고리만 바뀌고 원본은 그대로, 숨긴 목록 저장소 검사', () => {
+  const data = {
+    routines: [{ id: 'r1', category: '공부' }, { id: 'r2', category: '생활' }],
+    records: [{ id: 'a', category: '레포트' }, { id: 'b', category: '과제' }, { id: 'c', category: '레포트' }, { id: 'd', category: '공부' }],
+    active: { id: 't', category: '레포트' }
+  };
+  const u = Calc.categoryUsage(data.routines, data.records);
+  assert.deepEqual(u['레포트'], { routines: 0, records: 2 });
+  assert.deepEqual(u['공부'], { routines: 1, records: 1 });
+  const res = Calc.renameCategory(data, '레포트', ' 과제 ');
+  assert.deepEqual(res.records.map((r) => r.category), ['과제', '과제', '과제', '공부']);
+  assert.deepEqual(res.routines.map((r) => r.category), ['공부', '생활']);
+  assert.equal(res.active.category, '과제');
+  assert.deepEqual(res.changed, { routines: 0, records: 2 });
+  assert.equal(data.records[0].category, '레포트', '원본은 그대로');
+  assert.deepEqual(Calc.categoryUsage(res.routines, res.records)['과제'], { routines: 0, records: 3 });
+  const s = (over) => { const x = Store.empty(); Object.assign(x.settings, over); return Store.validate(x); };
+  assert.equal(s({ hiddenCategories: ['시험 준비', '기타'] }), true);
+  assert.equal(s({ hiddenCategories: '기타' }), false);
+  assert.equal(s({ hiddenCategories: ['이름이아주아주아주아주아주아주아주긴카테고리'] }), false);
+});

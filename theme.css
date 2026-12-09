@@ -605,3 +605,37 @@ body.landing { display: block; padding-bottom: 0; }
 .tt-list > .tt-row:last-child { border-bottom: 1px solid var(--line); }
 .tt-row input[type="time"] { padding: 8px 6px 8px 10px; font-size: 0.95rem; }
 .tt-row .tt-line:has(input[type="time"]) { gap: 6px; flex-wrap: nowrap; }
+
+/* ---------- 설정 › 기록 관리: 캘린더 파일로 내보내기 ---------- */
+.ics-out { display: grid; gap: 6px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.ics-out h3 { font-size: 1rem; }
+
+/* ---------- 짧게 묻는 창 ---------- */
+.ask-dialog { max-width: 420px; padding: 22px; display: grid; gap: 10px; }
+.ask-dialog[open] { display: grid; }
+.ask-dialog h2 { font-size: 1.1rem; line-height: 1.4; }
+.ask-dialog .row { flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+/* ---------- 설정 › 카테고리 ---------- */
+.cat-set { margin-top: 6px; }
+ul.plain.cat-set > li { padding: 10px 0; }
+.cat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cat-main { display: grid; gap: 0; min-width: 0; }
+.cat-main b { overflow-wrap: anywhere; }
+.cat-edit { display: grid; gap: 6px; width: 100%; }
+.cat-edit input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--field); border-radius: 12px; background: #fffdf7; color: var(--ink); }
+.cat-edit input[aria-invalid="true"] { border-color: var(--high); }
+@media (prefers-color-scheme: dark) { .cat-edit input { background: var(--bg); } }
+#catHidden:empty { display: none; }
+#settingsStatus .btn { margin-top: 6px; }
+
+/* ---------- 설정: ? 로 펼치는 설명 ---------- */
+.sec-help[aria-expanded="true"] { color: var(--accent); background: var(--accent-soft); }
+.sec-help-text { margin-top: -2px; padding: 10px 12px; border-radius: 12px; background: var(--bg); }
+/* 고정 일정 편집: 종류 칩 4개가 한 줄에 들어가게 이름 칸 아래 한 줄을 다 쓴다 */
+#blockForm .grid2:has(.kind-set) { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- 시각 칸은 짧은 값이라 어디서나 최대 180px (좁은 자리에서는 자리에 맞춰 줄어듦) ---------- */
+input[type="time"] { max-width: 180px; }
+.tt-row .tt-line:has(input[type="time"]) { justify-content: flex-start; }
+.tt-row input[type="time"] { flex: 0 1 180px; }
