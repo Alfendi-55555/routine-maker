@@ -611,7 +611,7 @@ body.landing { display: block; padding-bottom: 0; }
 .ics-out h3 { font-size: 1rem; }
 
 /* ---------- 짧게 묻는 창 ---------- */
-.ask-dialog { max-width: 420px; padding: 22px; display: grid; gap: 10px; }
+.ask-dialog { max-width: 420px; padding: 22px; gap: 10px; }
 .ask-dialog[open] { display: grid; }
 .ask-dialog h2 { font-size: 1.1rem; line-height: 1.4; }
 .ask-dialog .row { flex-wrap: wrap; gap: 8px; margin-top: 6px; }
@@ -639,3 +639,12 @@ ul.plain.cat-set > li { padding: 10px 0; }
 input[type="time"] { max-width: 180px; }
 .tt-row .tt-line:has(input[type="time"]) { justify-content: flex-start; }
 .tt-row input[type="time"] { flex: 0 1 180px; }
+
+/* 설정 안내는 창 위쪽에 붙어 있게: 아래쪽 버튼(내보내기·이름 바꾸기)을 눌러도 결과와 되돌리기가 보인다 */
+#settingsStatus:not(:empty) { position: sticky; top: 57px; z-index: 2; box-shadow: 0 6px 14px -8px rgba(35, 48, 31, .35); }
+
+/* ---------- 통일: 점선 + 버튼, 칩 글자, 입력칸 높이 ---------- */
+.other-btn { min-height: 48px; font-size: 0.98rem; font-weight: 700; }
+.rt-chips button { font-size: 0.9rem; }
+input[type="text"], input[type="number"], input[type="search"], input[type="time"], select,
+.field input:not([type="checkbox"]):not([type="radio"]), .field select { min-height: 44px; }
